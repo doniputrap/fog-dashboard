@@ -1,0 +1,2012 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FOG Monitoring & Inventory Dashboard | PT Saptaindra Sejati</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- SheetJS (XLSX) -->
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Firebase Compat SDK (Auth + Realtime Database) -->
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        navy: {
+                            800: '#16213E',
+                            900: '#0F172A',
+                            950: '#0B132B',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #F1F5F9;
+        }
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        .card-hover {
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        .card-hover:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.08), 0 8px 10px -6px rgba(15, 23, 42, 0.04);
+        }
+        .modal-backdrop {
+            background-color: rgba(11, 19, 43, 0.65);
+            backdrop-filter: blur(4px);
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased min-h-screen flex flex-col">
+
+    <!-- ==================== SECURITY ACCESS GATE (USERNAME & PASSWORD TIM) ==================== -->
+    <div id="site-access-gate" class="fixed inset-0 z-[100] bg-navy-950/95 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white rounded-3xl shadow-2xl border border-slate-200 w-full max-w-md overflow-hidden my-auto">
+            <div class="bg-navy-900 text-white px-7 py-6 text-center border-b border-slate-800">
+                <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-amber-400 to-amber-600 flex items-center justify-center mx-auto shadow-lg shadow-amber-500/20 mb-3">
+                    <i data-lucide="shield-check" class="w-7 h-7 text-navy-950 stroke-[2.2]"></i>
+                </div>
+                <span class="text-[10px] font-bold uppercase tracking-widest px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-400 border border-amber-500/30">
+                    PT Saptaindra Sejati • Authenticated Access
+                </span>
+                <h2 class="text-xl font-extrabold tracking-tight text-white mt-2">
+                    FOG Monitoring Dashboard
+                </h2>
+                <p class="text-xs text-slate-400 mt-1" id="gate-subtitle">
+                    Login Username & Password Tim FOG SERA
+                </p>
+            </div>
+
+            <!-- FORM LOGIN: FIREBASE USERNAME & PASSWORD -->
+            <form id="form-firebase-login" onsubmit="handleFirebaseLogin(event)" class="p-6 space-y-4">
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Username / NRP</label>
+                    <input type="text" id="fb-login-username" required autocomplete="username" placeholder="Contoh: doni.putra atau operator1"
+                        class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-amber-500">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Password</label>
+                    <input type="password" id="fb-login-password" required autocomplete="current-password" placeholder="••••••••"
+                        class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-amber-500">
+                </div>
+
+                <p id="fb-login-error" class="hidden text-xs text-rose-600 font-semibold text-center"></p>
+
+                <button type="submit" id="btn-fb-submit"
+                    class="w-full py-3 rounded-2xl bg-amber-500 hover:bg-amber-400 active:scale-[0.99] text-navy-950 font-bold text-sm shadow-md shadow-amber-500/20 transition cursor-pointer flex items-center justify-center gap-2">
+                    <i data-lucide="log-in" class="w-4 h-4 stroke-[2.2]"></i>
+                    <span>Login & Sinkronkan Data</span>
+                </button>
+            </form>
+
+            <div class="px-6 py-3 bg-slate-50 border-t border-slate-100 text-center text-[11px] text-slate-400">
+                Dilindungi Firebase Security Rules (<code>auth != null</code>) & Auto-Sync Google Sheets
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== TOP HEADER & CONTROLS ==================== -->
+    <header class="bg-navy-950 text-white border-b border-slate-800 sticky top-0 z-30 shadow-lg">
+        <div class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-3.5">
+            <div class="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-3.5">
+                <!-- Brand & Title -->
+                <div class="flex items-center gap-3.5">
+                    <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-amber-400 to-amber-600 flex items-center justify-center shadow-md shadow-amber-500/20 shrink-0">
+                        <i data-lucide="fuel" class="w-6 h-6 text-navy-950 stroke-[2.2]"></i>
+                    </div>
+                    <div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span class="text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-amber-500/20 text-amber-400 border border-amber-500/30">
+                                Mine Operations • FOG Control
+                            </span>
+                            <span id="firebase-auth-badge" class="hidden text-[11px] font-semibold px-2 py-0.5 rounded-full bg-teal-500/20 text-teal-300 border border-teal-500/30 items-center gap-1">
+                                <span class="w-1.5 h-1.5 rounded-full bg-teal-400 animate-pulse"></span>
+                                <span id="firebase-user-label">Cloud Sync Aktif</span>
+                            </span>
+                        </div>
+                        <h1 class="text-lg sm:text-xl font-bold tracking-tight text-white mt-0.5">
+                            FOG Monitoring & Inventory Dashboard
+                        </h1>
+                        <p class="text-xs text-slate-400 hidden sm:block">
+                            Pemantauan Stock Solar, Oli, Grease & Kesiapan Armada Support per Shift
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Filter & Action Toolbar -->
+                <div class="flex flex-wrap items-center gap-2">
+                    <!-- Date Picker -->
+                    <div class="flex items-center bg-navy-800 border border-slate-700 rounded-xl px-3 py-1.5 text-sm">
+                        <i data-lucide="calendar" class="w-4 h-4 text-amber-400 mr-2 shrink-0"></i>
+                        <input type="date" id="filter-date" value="2026-12-06"
+                            class="bg-transparent text-white text-xs sm:text-sm font-medium focus:outline-none cursor-pointer [color-scheme:dark]">
+                    </div>
+
+                    <!-- Shift Selector -->
+                    <div class="inline-flex rounded-xl bg-navy-800 p-1 border border-slate-700" role="group">
+                        <button type="button" onclick="selectShift('Shift 1')" id="btn-shift-1"
+                            class="shift-btn px-3 py-1 rounded-lg text-xs font-semibold transition bg-amber-500 text-navy-950 shadow-sm cursor-pointer">
+                            Shift 1
+                        </button>
+                        <button type="button" onclick="selectShift('Shift 2')" id="btn-shift-2"
+                            class="shift-btn px-3 py-1 rounded-lg text-xs font-semibold transition text-slate-300 hover:text-white cursor-pointer">
+                            Shift 2
+                        </button>
+                    </div>
+
+                    <div class="h-6 w-px bg-slate-700 hidden sm:block mx-0.5"></div>
+
+                    <!-- Action Buttons -->
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button type="button" onclick="openModal('modal-manual')"
+                            class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 active:scale-[0.99] text-navy-950 font-semibold text-xs sm:text-sm transition shadow-sm shadow-amber-500/20 cursor-pointer shrink-0">
+                            <i data-lucide="plus-circle" class="w-4 h-4 stroke-[2.2]"></i>
+                            <span>Input Data</span>
+                        </button>
+
+                        <button type="button" onclick="document.getElementById('excel-upload-input').click()"
+                            class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-navy-800 hover:bg-slate-800 border border-slate-700 text-slate-200 font-medium text-xs sm:text-sm transition cursor-pointer shrink-0"
+                            title="Upload file Excel laporan harian (.xlsx / .xls)">
+                            <i data-lucide="file-spreadsheet" class="w-4 h-4 text-emerald-400"></i>
+                            <span>Upload Excel</span>
+                        </button>
+                        <input type="file" id="excel-upload-input" accept=".xlsx, .xls" class="hidden" onchange="handleExcelUpload(event)">
+
+                        <button type="button" onclick="exportSyncExcel()"
+                            class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-semibold text-xs sm:text-sm transition shadow-sm cursor-pointer shrink-0"
+                            title="Unduh file Excel laporan shift">
+                            <i data-lucide="download" class="w-4 h-4"></i>
+                            <span>Export Sync</span>
+                        </button>
+
+                        <button type="button" onclick="openMasterAdminGate()"
+                            class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-navy-800 hover:bg-slate-800 border border-amber-500/40 text-amber-300 font-semibold text-xs sm:text-sm transition cursor-pointer shrink-0"
+                            title="Menu Admin: Kelola daftar unit aktual, pelumas, Firebase & PIN admin">
+                            <i data-lucide="shield-check" class="w-4 h-4 text-amber-400"></i>
+                            <span>Master Unit</span>
+                        </button>
+
+                        <button type="button" onclick="lockSiteAccess()"
+                            class="inline-flex items-center gap-1.5 px-2.5 py-2 rounded-xl bg-navy-800 hover:bg-rose-950/80 border border-slate-700 hover:border-rose-500/40 text-slate-300 hover:text-rose-300 font-medium text-xs transition cursor-pointer shrink-0"
+                            title="Logout & Kunci Layar Website">
+                            <i data-lucide="lock" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- ==================== CATEGORY SWITCHER BAR ==================== -->
+    <div class="bg-white/95 backdrop-blur-sm border-b border-slate-200 sticky top-[68px] xl:top-[76px] z-20 shadow-sm">
+        <div class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-2.5 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-1.5">
+                <button type="button" onclick="setDashboardPageView('all')" id="pageview-btn-all"
+                    class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold bg-navy-900 text-white shadow-sm transition cursor-pointer">
+                    <i data-lucide="layout-grid" class="w-3.5 h-3.5 text-amber-400"></i>
+                    <span>Summary</span>
+                </button>
+                <button type="button" onclick="setDashboardPageView('fuel')" id="pageview-btn-fuel"
+                    class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-amber-50 hover:text-amber-700 transition cursor-pointer">
+                    <span class="w-2 h-2 rounded-full bg-amber-500"></span>
+                    <span>Fuel Monitoring</span>
+                </button>
+                <button type="button" onclick="setDashboardPageView('oil')" id="pageview-btn-oil"
+                    class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-teal-50 hover:text-teal-700 transition cursor-pointer">
+                    <span class="w-2 h-2 rounded-full bg-teal-500"></span>
+                    <span>Oil, Grease & Lube Truck</span>
+                </button>
+            </div>
+            <div class="hidden md:flex items-center gap-2 text-[11px] text-slate-400">
+                <span>Tersinkronisasi otomatis ke Cloud & Google Sheets Rekap 24 Jam</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MAIN DASHBOARD CONTENT ==================== -->
+    <main class="flex-1 max-w-[1440px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-8">
+
+        <!-- SECTION 1: TOP KPI SUMMARY CARDS -->
+        <section class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+            <!-- KPI 1: Total Stock Solar -->
+            <div onclick="jumpToSection('page-section-fuel')" class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm card-hover relative overflow-hidden cursor-pointer">
+                <div class="flex justify-between items-start">
+                    <div>
+                        <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Total Stock Solar</p>
+                        <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1" id="kpi-total-solar">625.200 L</h2>
+                    </div>
+                    <div class="p-2.5 rounded-xl bg-amber-50 text-amber-600 border border-amber-200/60">
+                        <i data-lucide="droplets" class="w-5 h-5"></i>
+                    </div>
+                </div>
+                <div class="mt-3 pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
+                    <span class="text-slate-500" id="kpi-solar-breakdown">Maintank: 564.700 L • Unit: 60.500 L</span>
+                    <span class="font-semibold text-amber-700 bg-amber-50 px-2 py-0.5 rounded-full">Fuel</span>
+                </div>
+            </div>
+
+            <!-- KPI 2: Total Stock Oil & Grease -->
+            <div onclick="jumpToSection('page-section-oil')" class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm card-hover relative overflow-hidden cursor-pointer">
+                <div class="flex justify-between items-start">
+                    <div>
+                        <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Total Stock Oil & Grease</p>
+                        <div class="flex items-baseline gap-2 mt-1">
+                            <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900" id="kpi-total-oil">10.420 L</h2>
+                            <span class="text-sm font-bold text-teal-700 bg-teal-50 px-2 py-0.5 rounded-md border border-teal-200/60" id="kpi-total-grease">460 Kg</span>
+                        </div>
+                    </div>
+                    <div class="p-2.5 rounded-xl bg-teal-50 text-teal-600 border border-teal-200/60">
+                        <i data-lucide="flask-conical" class="w-5 h-5"></i>
+                    </div>
+                </div>
+                <div class="mt-3 pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
+                    <span class="text-slate-500" id="kpi-oil-loc-count">Gudang, Lube Station & 3 LT</span>
+                    <span class="font-semibold text-teal-700 bg-teal-50 px-2 py-0.5 rounded-full">Lubricant</span>
+                </div>
+            </div>
+
+            <!-- KPI 3: Fuel Truck & Skid Readiness -->
+            <div onclick="jumpToSection('page-section-fuel')" class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm card-hover relative overflow-hidden cursor-pointer">
+                <div class="flex justify-between items-start">
+                    <div>
+                        <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Fuel Truck & Skid Ready</p>
+                        <div class="flex items-baseline gap-2 mt-1">
+                            <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900" id="kpi-ft-ready">4 / 5</h2>
+                            <span class="text-xs font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200/60" id="kpi-ft-pct">80% Ready</span>
+                        </div>
+                    </div>
+                    <div class="p-2.5 rounded-xl bg-blue-50 text-blue-600 border border-blue-200/60">
+                        <i data-lucide="truck" class="w-5 h-5"></i>
+                    </div>
+                </div>
+                <div class="mt-3 pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
+                    <span class="text-slate-500">4 Fuel Truck • 1 Fuel Skid</span>
+                    <span class="font-semibold text-rose-600" id="kpi-ft-bd">1 Breakdown</span>
+                </div>
+            </div>
+
+            <!-- KPI 4: Lube Truck Readiness -->
+            <div onclick="jumpToSection('page-section-oil')" class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm card-hover relative overflow-hidden cursor-pointer">
+                <div class="flex justify-between items-start">
+                    <div>
+                        <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Lube Truck Ready</p>
+                        <div class="flex items-baseline gap-2 mt-1">
+                            <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900" id="kpi-lt-ready">3 / 3</h2>
+                            <span class="text-xs font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200/60" id="kpi-lt-pct">100% Ready</span>
+                        </div>
+                    </div>
+                    <div class="p-2.5 rounded-xl bg-indigo-50 text-indigo-600 border border-indigo-200/60">
+                        <i data-lucide="wrench" class="w-5 h-5"></i>
+                    </div>
+                </div>
+                <div class="mt-3 pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
+                    <span class="text-slate-500" id="kpi-lt-names">Armada LT-01, LT-02, LT-03</span>
+                    <span class="font-semibold text-emerald-600" id="kpi-lt-status-text">Semua Siap Operasi</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== SECTION A: FUEL MONITORING ==================== -->
+        <div id="page-section-fuel" class="space-y-6">
+            <div class="flex items-center justify-between bg-gradient-to-r from-amber-500/10 via-amber-50 to-transparent border-l-4 border-amber-500 px-4 py-2.5 rounded-r-xl">
+                <div class="flex items-center gap-2.5">
+                    <span class="px-2 py-0.5 rounded-md bg-amber-500 text-navy-950 font-extrabold text-[11px] uppercase tracking-wider">Fuel</span>
+                    <h2 class="text-sm sm:text-base font-bold text-slate-900">Fuel Storage & Distribusi Solar (Maintank, Fuel Truck & Skid)</h2>
+                </div>
+                <button type="button" onclick="jumpToSection('page-section-oil')" id="btn-jump-to-oil"
+                    class="text-xs font-semibold text-amber-700 hover:text-amber-800 inline-flex items-center gap-1 cursor-pointer">
+                    <span>Ke Oil & Grease</span>
+                    <i data-lucide="arrow-down" class="w-3.5 h-3.5"></i>
+                </button>
+            </div>
+
+            <!-- FUEL STORAGE & DISTRIBUTION -->
+            <section class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- Left: Maintank Kelanis & Maintank SERA -->
+                <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-4">
+                            <div>
+                                <h3 class="text-base font-bold text-slate-900">Stock Fuel Maintank</h3>
+                                <p class="text-xs text-slate-500">Kapasitas & Volume Aktual per Lokasi</p>
+                            </div>
+                            <span class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600" id="badge-maintank-shift">
+                                06 Des 2026 • Shift 1
+                            </span>
+                        </div>
+
+                        <!-- Progress Cards for Maintanks -->
+                        <div class="space-y-4 mb-5" id="maintank-progress-list"></div>
+                    </div>
+
+                    <!-- Chart.js Container -->
+                    <div class="pt-3 border-t border-slate-100">
+                        <p class="text-xs font-semibold text-slate-500 mb-2">Perbandingan Stock Awal, In, Out & Akhir (Liter)</p>
+                        <div class="h-48 w-full">
+                            <canvas id="maintankChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right: Fuel Truck & Fuel Skid Monitoring Table -->
+                <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5 flex flex-col">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+                        <div>
+                            <h3 class="text-base font-bold text-slate-900">Distribusi & Readiness Fuel Truck / Fuel Skid</h3>
+                            <p class="text-xs text-slate-500">Monitoring Mutasi Solar & Status Kesiapan Unit per Shift</p>
+                        </div>
+                        <div class="flex items-center gap-2 text-xs">
+                            <span class="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-emerald-50 text-emerald-700 font-medium">
+                                <span class="w-2 h-2 rounded-full bg-emerald-500"></span> Ready
+                            </span>
+                            <span class="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-amber-50 text-amber-700 font-medium">
+                                <span class="w-2 h-2 rounded-full bg-amber-500"></span> Standby
+                            </span>
+                            <span class="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-rose-50 text-rose-700 font-medium">
+                                <span class="w-2 h-2 rounded-full bg-rose-500"></span> Breakdown
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="overflow-x-auto flex-1">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-500 bg-slate-50/80">
+                                    <th class="py-3 px-3 rounded-tl-lg">Unit</th>
+                                    <th class="py-3 px-3 text-right">Kapasitas</th>
+                                    <th class="py-3 px-3 text-right">Stock Awal</th>
+                                    <th class="py-3 px-3 text-right text-emerald-600">In (+)</th>
+                                    <th class="py-3 px-3 text-right text-amber-600">Out (-)</th>
+                                    <th class="py-3 px-3 text-right">Stock Akhir</th>
+                                    <th class="py-3 px-3 text-center rounded-tr-lg">Readiness</th>
+                                </tr>
+                            </thead>
+                            <tbody id="fuel-units-tbody" class="divide-y divide-slate-100 text-xs sm:text-sm"></tbody>
+                            <tfoot id="fuel-units-tfoot" class="border-t-2 border-slate-200 bg-slate-50 font-bold text-xs sm:text-sm text-slate-800"></tfoot>
+                        </table>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- ==================== VISUAL DIVIDER ==================== -->
+        <div id="page-section-divider" class="relative py-2">
+            <div class="absolute inset-0 flex items-center" aria-hidden="true">
+                <div class="w-full border-t-2 border-dashed border-slate-300"></div>
+            </div>
+            <div class="relative flex justify-center">
+                <span class="bg-slate-100 px-4 py-1 rounded-full border border-slate-300 text-[11px] font-bold uppercase tracking-widest text-slate-500 flex items-center gap-2 shadow-sm">
+                    <i data-lucide="chevrons-down" class="w-3.5 h-3.5 text-teal-600"></i>
+                    <span>Oil, Grease & Lube Truck</span>
+                </span>
+            </div>
+        </div>
+
+        <!-- ==================== SECTION B: OIL, GREASE & LUBE TRUCK ==================== -->
+        <div id="page-section-oil" class="space-y-6">
+            <div class="flex items-center justify-between bg-gradient-to-r from-teal-500/10 via-teal-50 to-transparent border-l-4 border-teal-500 px-4 py-2.5 rounded-r-xl">
+                <div class="flex items-center gap-2.5">
+                    <span class="px-2 py-0.5 rounded-md bg-teal-600 text-white font-extrabold text-[11px] uppercase tracking-wider">Lubricant</span>
+                    <h2 class="text-sm sm:text-base font-bold text-slate-900">Inventory Oil & Grease serta Readiness Lube Truck</h2>
+                </div>
+                <button type="button" onclick="jumpToSection('page-section-fuel')" id="btn-jump-to-fuel"
+                    class="text-xs font-semibold text-teal-700 hover:text-teal-800 inline-flex items-center gap-1 cursor-pointer">
+                    <i data-lucide="arrow-up" class="w-3.5 h-3.5"></i>
+                    <span>Ke Fuel</span>
+                </button>
+            </div>
+
+            <!-- OIL, GREASE & LUBE TRUCK MONITORING -->
+            <section class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- Left: Inventory Oil & Grease -->
+                <div class="lg:col-span-8 bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+                        <div>
+                            <h3 class="text-base font-bold text-slate-900">Inventory Oil & Grease</h3>
+                            <p class="text-xs text-slate-500">Mutasi Pelumas per Lokasi Penyimpanan & Unit Lube Truck</p>
+                        </div>
+
+                        <!-- Location Filter Pills -->
+                        <div class="flex flex-wrap items-center gap-1.5" id="oil-location-filters"></div>
+                    </div>
+
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-500 bg-slate-50/80">
+                                    <th class="py-3 px-3 rounded-tl-lg">Lokasi</th>
+                                    <th class="py-3 px-3">Jenis Oil / Grease</th>
+                                    <th class="py-3 px-3 text-right">Stock Awal</th>
+                                    <th class="py-3 px-3 text-right text-emerald-600">In (+)</th>
+                                    <th class="py-3 px-3 text-right text-amber-600">Out (-)</th>
+                                    <th class="py-3 px-3 text-right">Stock Akhir</th>
+                                    <th class="py-3 px-3 text-center rounded-tr-lg">Satuan</th>
+                                </tr>
+                            </thead>
+                            <tbody id="oil-grease-tbody" class="divide-y divide-slate-100 text-xs sm:text-sm"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Right: Lube Truck Readiness Cards -->
+                <div class="lg:col-span-4 bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-4">
+                            <div>
+                                <h3 class="text-base font-bold text-slate-900">Readiness Lube Truck</h3>
+                                <p class="text-xs text-slate-500">Status Operasional & Area Layanan</p>
+                            </div>
+                            <span class="p-2 rounded-lg bg-indigo-50 text-indigo-600">
+                                <i data-lucide="shield-check" class="w-4 h-4"></i>
+                            </span>
+                        </div>
+
+                        <div class="space-y-3" id="lube-truck-list"></div>
+                    </div>
+
+                    <div class="mt-5 pt-4 border-t border-slate-100 bg-slate-50 rounded-xl p-3.5 text-xs text-slate-600">
+                        <div class="flex items-start gap-2.5">
+                            <i data-lucide="info" class="w-4 h-4 text-blue-600 shrink-0 mt-0.5"></i>
+                            <p>
+                                Daftar kode unit aktual, kapasitas tangki, jenis pelumas, kompartemen Lube Truck, konfigurasi Firebase & PIN Admin dikelola melalui menu <strong>Master Unit</strong>.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+    </main>
+
+    <!-- ==================== MODAL: INPUT MANUAL PER SHIFT ==================== -->
+    <div id="modal-manual" class="fixed inset-0 z-50 hidden items-center justify-center p-4 modal-backdrop">
+        <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-xl overflow-hidden animate-[fadeIn_0.15s_ease-out]">
+            <div class="bg-navy-950 text-white px-6 py-4 flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <div class="p-1.5 rounded-lg bg-amber-500/20 text-amber-400">
+                        <i data-lucide="edit-3" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-base font-bold">Input Laporan FOG Manual</h3>
+                        <p class="text-xs text-slate-400" id="modal-manual-subtitle">Tanggal: 2026-12-06 • Shift 1</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeModal('modal-manual')" class="text-slate-400 hover:text-white transition cursor-pointer">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <form id="form-manual-input" onsubmit="handleManualSubmit(event)" class="p-6 space-y-4 max-h-[80vh] overflow-y-auto">
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Kategori Data</label>
+                    <select id="input-category" onchange="toggleManualFields()"
+                        class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-amber-500">
+                        <option value="maintank">Stock Fuel Maintank (Kelanis / SERA)</option>
+                        <option value="fuel_unit">Fuel Truck & Fuel Skid (Stock & Readiness)</option>
+                        <option value="oil_grease">Stock Oil & Grease (Gudang / Lube Station / Lube Truck)</option>
+                        <option value="lube_truck">Readiness Lube Truck</option>
+                    </select>
+                </div>
+
+                <!-- Dynamic Target Selector -->
+                <div id="field-target-container">
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5" id="label-target">Pilih Tangki / Unit</label>
+                    <select id="input-target"
+                        class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-amber-500">
+                    </select>
+                </div>
+
+                <!-- Extra Field for Oil & Grease -->
+                <div id="field-oil-type" class="hidden space-y-3">
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">
+                            Jenis Oil / Grease <span class="text-[10px] font-normal text-indigo-600">(Sesuai Kompartemen Lokasi)</span>
+                        </label>
+                        <select id="input-oil-name" onchange="updateOilUnitHint()"
+                            class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-amber-500">
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Numeric Inputs: Stock Awal, In, Out -->
+                <div id="field-stock-numbers" class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Stock Awal <span class="unit-hint text-slate-400">(L)</span></label>
+                        <input type="number" step="any" id="input-stock-awal" required placeholder="0" oninput="calcPreviewAkhir()"
+                            class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-amber-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-emerald-700 mb-1">Stock In (+)</label>
+                        <input type="number" step="any" id="input-stock-in" required placeholder="0" oninput="calcPreviewAkhir()"
+                            class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-amber-700 mb-1">Stock Out (-)</label>
+                        <input type="number" step="any" id="input-stock-out" required placeholder="0" oninput="calcPreviewAkhir()"
+                            class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-amber-500">
+                    </div>
+                </div>
+
+                <!-- Calculated Stock Akhir Preview -->
+                <div id="field-stock-preview" class="bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 flex items-center justify-between">
+                    <span class="text-xs font-semibold text-slate-500">Estimasi Stock Akhir:</span>
+                    <span class="text-sm font-extrabold text-slate-900" id="preview-stock-akhir">0 L</span>
+                </div>
+
+                <!-- Readiness Field -->
+                <div id="field-readiness" class="hidden space-y-3">
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Status Readiness Unit</label>
+                        <select id="input-readiness"
+                            class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-amber-500">
+                            <option value="Ready">Ready (Siap Operasi)</option>
+                            <option value="Standby">Standby</option>
+                            <option value="Breakdown">Breakdown (Perbaikan)</option>
+                        </select>
+                    </div>
+                    <div id="field-lt-area" class="hidden">
+                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">Area Operasi / Keterangan</label>
+                        <input type="text" id="input-lt-note" placeholder="Contoh: Pit Utara & Crusher / Ready P2H"
+                            class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500">
+                    </div>
+                </div>
+
+                <div class="pt-3 border-t border-slate-200 flex items-center justify-end gap-2.5">
+                    <button type="button" onclick="closeModal('modal-manual')"
+                        class="px-4 py-2 rounded-xl border border-slate-300 text-slate-600 text-sm font-semibold hover:bg-slate-50 transition cursor-pointer">
+                        Batal
+                    </button>
+                    <button type="submit"
+                        class="px-5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-navy-950 text-sm font-bold shadow-sm transition cursor-pointer">
+                        Simpan & Perbarui Dashboard
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL: PIN VERIFICATION FOR MASTER ADMIN ==================== -->
+    <div id="modal-admin-pin" class="fixed inset-0 z-50 hidden items-center justify-center p-4 modal-backdrop">
+        <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-sm overflow-hidden">
+            <div class="bg-navy-950 text-white px-6 py-4 flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <div class="p-1.5 rounded-lg bg-amber-500/20 text-amber-400">
+                        <i data-lucide="lock" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-base font-bold">Akses Khusus Admin</h3>
+                        <p class="text-xs text-slate-400">Masukkan PIN Admin Master Unit</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeModal('modal-admin-pin')" class="text-slate-400 hover:text-white cursor-pointer">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <form onsubmit="verifyAdminPin(event)" class="p-6 space-y-4">
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">PIN Admin</label>
+                    <input type="password" id="admin-pin-input" required placeholder="Masukkan PIN (Default: 2026)"
+                        class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-bold tracking-widest text-center focus:outline-none focus:ring-2 focus:ring-amber-500">
+                    <p id="admin-pin-error" class="hidden text-xs text-rose-600 font-semibold mt-1.5 text-center">PIN salah! Silakan coba lagi.</p>
+                </div>
+                <div class="flex justify-end gap-2">
+                    <button type="button" onclick="closeModal('modal-admin-pin')"
+                        class="px-4 py-2 rounded-xl border border-slate-300 text-slate-600 text-xs font-semibold hover:bg-slate-50 cursor-pointer">
+                        Batal
+                    </button>
+                    <button type="submit"
+                        class="px-5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-navy-950 text-xs font-bold shadow-sm cursor-pointer">
+                        Buka Master Data
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL: MASTER UNIT & PELUMAS (ADMIN) ==================== -->
+    <div id="modal-master-admin" class="fixed inset-0 z-50 hidden items-center justify-center p-4 modal-backdrop">
+        <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-3xl overflow-hidden">
+            <div class="bg-navy-950 text-white px-6 py-4 flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <div class="p-1.5 rounded-lg bg-amber-500/20 text-amber-400">
+                        <i data-lucide="shield-check" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-base font-bold">Kelola Master Unit, Pelumas & Keamanan</h3>
+                        <p class="text-xs text-slate-400">Pengaturan terpusat unit aktual Fuel, Lube Truck, Kompartemen, Firebase & PIN Admin</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeModal('modal-master-admin')" class="text-slate-400 hover:text-white cursor-pointer">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <!-- Tabs -->
+            <div class="bg-slate-100 px-6 pt-3 border-b border-slate-200 flex gap-2 overflow-x-auto">
+                <button type="button" onclick="switchMasterTab('fuel')" id="mtab-btn-fuel"
+                    class="master-tab-btn px-4 py-2 text-xs font-bold rounded-t-lg border-t border-x border-slate-200 bg-white text-amber-600 -mb-px cursor-pointer whitespace-nowrap">
+                    1. Unit Fuel (Maintank, FT & Skid)
+                </button>
+                <button type="button" onclick="switchMasterTab('lt')" id="mtab-btn-lt"
+                    class="master-tab-btn px-4 py-2 text-xs font-semibold rounded-t-lg text-slate-500 hover:text-slate-700 cursor-pointer whitespace-nowrap">
+                    2. Unit Lube Truck & Kompartemen
+                </button>
+                <button type="button" onclick="switchMasterTab('oil')" id="mtab-btn-oil"
+                    class="master-tab-btn px-4 py-2 text-xs font-semibold rounded-t-lg text-slate-500 hover:text-slate-700 cursor-pointer whitespace-nowrap">
+                    3. Master Jenis Oil & Grease
+                </button>
+                <button type="button" onclick="switchMasterTab('pin')" id="mtab-btn-pin"
+                    class="master-tab-btn px-4 py-2 text-xs font-semibold rounded-t-lg text-slate-500 hover:text-slate-700 cursor-pointer whitespace-nowrap">
+                    4. Keamanan PIN & Firebase
+                </button>
+            </div>
+
+            <div class="p-6 max-h-[72vh] overflow-y-auto space-y-5">
+                <!-- TAB 1: MASTER FUEL -->
+                <div id="master-pane-fuel" class="space-y-5">
+                    <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3">
+                        <h4 class="text-xs font-bold uppercase tracking-wider text-slate-700">Kapasitas Maintank Utama</h4>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-[11px] font-semibold text-slate-500 mb-1">Nama & Kapasitas Maintank 1 (L)</label>
+                                <div class="flex gap-2">
+                                    <input type="text" id="cfg-mt1-name" class="w-1/2 rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs font-semibold">
+                                    <input type="number" id="cfg-mt1-cap" class="w-1/2 rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs font-semibold">
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-semibold text-slate-500 mb-1">Nama & Kapasitas Maintank 2 (L)</label>
+                                <div class="flex gap-2">
+                                    <input type="text" id="cfg-mt2-name" class="w-1/2 rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs font-semibold">
+                                    <input type="number" id="cfg-mt2-cap" class="w-1/2 rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs font-semibold">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="flex justify-end">
+                            <button type="button" onclick="saveMaintankMaster()"
+                                class="px-3.5 py-1.5 rounded-lg bg-navy-900 text-white text-xs font-semibold hover:bg-navy-800 cursor-pointer">
+                                Simpan Pengaturan Maintank
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="space-y-3">
+                        <h4 class="text-xs font-bold uppercase tracking-wider text-slate-700">Daftar Unit Fuel Truck (FT) & Fuel Skid</h4>
+                        <div class="grid grid-cols-1 sm:grid-cols-4 gap-2">
+                            <input type="text" id="new-fu-id" placeholder="Kode Unit (mis: FT-105)" class="rounded-lg border border-slate-300 px-3 py-2 text-xs font-semibold">
+                            <select id="new-fu-type" class="rounded-lg border border-slate-300 px-3 py-2 text-xs font-semibold">
+                                <option value="Fuel Truck">Fuel Truck</option>
+                                <option value="Fuel Skid">Fuel Skid</option>
+                            </select>
+                            <input type="number" id="new-fu-cap" placeholder="Kapasitas (L), mis: 15000" class="rounded-lg border border-slate-300 px-3 py-2 text-xs font-semibold">
+                            <button type="button" onclick="addMasterFuelUnit()"
+                                class="rounded-lg bg-amber-500 hover:bg-amber-400 text-navy-950 font-bold text-xs px-3 py-2 cursor-pointer">
+                                + Tambah Unit
+                            </button>
+                        </div>
+                        <div id="list-master-fuel-units" class="divide-y divide-slate-200 border border-slate-200 rounded-xl overflow-hidden"></div>
+                    </div>
+                </div>
+
+                <!-- TAB 2: MASTER LUBE TRUCK & KOMPARTEMEN -->
+                <div id="master-pane-lt" class="hidden space-y-4">
+                    <h4 class="text-xs font-bold uppercase tracking-wider text-slate-700">Daftar Unit Lube Truck (LT) & Kompartemen Oli</h4>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                        <input type="text" id="new-lt-id" placeholder="Kode LT (mis: LT-04)" class="rounded-lg border border-slate-300 px-3 py-2 text-xs font-semibold">
+                        <input type="text" id="new-lt-area" placeholder="Area Operasi (mis: Pit Tengah)" class="rounded-lg border border-slate-300 px-3 py-2 text-xs font-semibold">
+                        <button type="button" onclick="addMasterLubeTruck()"
+                            class="rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs px-3 py-2 cursor-pointer">
+                            + Tambah Lube Truck
+                        </button>
+                    </div>
+                    <div id="list-master-lt-units" class="space-y-3"></div>
+                </div>
+
+                <!-- TAB 3: MASTER OIL & GREASE -->
+                <div id="master-pane-oil" class="hidden space-y-4">
+                    <h4 class="text-xs font-bold uppercase tracking-wider text-slate-700">Master Katalog Jenis Oil & Grease</h4>
+                    <div class="grid grid-cols-1 sm:grid-cols-4 gap-2">
+                        <input type="text" id="new-oil-name" placeholder="Nama Pelumas (mis: SAE 10W)" class="sm:col-span-2 rounded-lg border border-slate-300 px-3 py-2 text-xs font-semibold">
+                        <select id="new-oil-cat" class="rounded-lg border border-slate-300 px-3 py-2 text-xs font-semibold">
+                            <option value="Oil">Oil (Liter)</option>
+                            <option value="Grease">Grease (Kg)</option>
+                        </select>
+                        <button type="button" onclick="addMasterOilItem()"
+                            class="rounded-lg bg-teal-600 hover:bg-teal-500 text-white font-bold text-xs px-3 py-2 cursor-pointer">
+                            + Tambah Pelumas
+                        </button>
+                    </div>
+                    <div id="list-master-oil-items" class="divide-y divide-slate-200 border border-slate-200 rounded-xl overflow-hidden"></div>
+                </div>
+
+                <!-- TAB 4: KEAMANAN ADMIN & FIREBASE -->
+                <div id="master-pane-pin" class="hidden space-y-4">
+                    <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3">
+                        <h4 class="text-xs font-bold uppercase tracking-wider text-slate-700">PIN Khusus Admin Master Unit</h4>
+                        <p class="text-[11px] text-slate-500">Digunakan khusus PIC Admin untuk mengubah master unit & katalog pelumas (Default: <strong>2026</strong>).</p>
+                        <div class="flex flex-col sm:flex-row gap-2">
+                            <input type="password" id="new-admin-pin-val" placeholder="Masukkan PIN admin baru (min. 4 digit)" class="flex-1 rounded-lg border border-slate-300 px-3 py-2 text-xs font-semibold">
+                            <button type="button" onclick="updateAdminPin()"
+                                class="px-4 py-2 rounded-lg bg-navy-900 text-white text-xs font-bold hover:bg-navy-800 cursor-pointer">
+                                Simpan PIN Admin
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="bg-teal-50/70 p-4 rounded-xl border border-teal-200 flex items-center justify-between">
+                        <div class="flex items-center gap-2.5">
+                            <i data-lucide="cloud-check" class="w-5 h-5 text-teal-600 shrink-0"></i>
+                            <div>
+                                <h4 class="text-xs font-bold text-teal-900">Firebase Cloud Sync Terhubung Permanen</h4>
+                                <p class="text-[11px] text-teal-700">Proyek <code>fog-dahsboard-monitoring</code> sudah tertanam otomatis di sistem (Rules: <code>auth != null</code>).</p>
+                            </div>
+                        </div>
+                        <span class="text-[10px] font-bold uppercase px-2.5 py-1 rounded-full bg-teal-600 text-white">Aktif</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-slate-50 px-6 py-3.5 border-t border-slate-200 flex justify-between items-center">
+                <span class="text-[11px] text-slate-500">Perubahan otomatis diterapkan ke form input & filter dashboard.</span>
+                <button type="button" onclick="closeModal('modal-master-admin')"
+                    class="px-5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-navy-950 text-xs font-bold shadow-sm cursor-pointer">
+                    Selesai & Terapkan
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-5 right-5 z-50 hidden items-center gap-3 bg-navy-950 text-white px-4 py-3 rounded-xl shadow-xl border border-slate-700 text-xs sm:text-sm font-medium">
+        <i data-lucide="check-circle-2" class="w-5 h-5 text-emerald-400 shrink-0"></i>
+        <span id="toast-message">Data berhasil diperbarui!</span>
+    </div>
+
+    <!-- ==================== JAVASCRIPT APPLICATION LOGIC ==================== -->
+    <script>
+        lucide.createIcons();
+
+        // ==================== STORAGE KEYS & INITIAL STATE ====================
+        const SITE_SESSION_KEY = "fog_site_unlocked_session_v1";
+        const FIREBASE_CFG_KEY = "fog_firebase_config_v1";
+        const MASTER_UNITS_KEY = "fog_master_units_v2";
+        const MASTER_OIL_KEY = "fog_master_oil_v2";
+        const MASTER_PIN_KEY = "fog_master_admin_pin_v1";
+        const LT_CONFIG_STORAGE_KEY = "fog_lt_compartment_config_v2";
+        const STORAGE_KEY = "fog_dashboard_datasets_v2";
+        const USERNAME_DOMAIN_SUFFIX = "@fog.sera";
+
+        // Konfigurasi Firebase Proyek FOG Dashboard Monitoring (Tertanam Permanen)
+        const DEFAULT_FIREBASE_CONFIG = {
+            apiKey: "AIzaSyAH54xg_nL8d97Y4ESjeUznR-8z55Bcrtg",
+            authDomain: "fog-dahsboard-monitoring.firebaseapp.com",
+            databaseURL: "https://fog-dahsboard-monitoring-default-rtdb.asia-southeast1.firebasedatabase.app",
+            projectId: "fog-dahsboard-monitoring",
+            storageBucket: "fog-dahsboard-monitoring.firebasestorage.app",
+            messagingSenderId: "448320446176",
+            appId: "1:448320446176:web:299138b57eea1f7343ba85",
+            measurementId: "G-PYDYS05TJT"
+        };
+
+        let firebaseAppInstance = null;
+        let firebaseDb = null;
+        let firebaseCurrentUser = null;
+        let isApplyingRemoteSync = false;
+
+        function formatDisplayUsername(emailOrUser) {
+            if (!emailOrUser) return "";
+            return emailOrUser.endsWith(USERNAME_DOMAIN_SUFFIX)
+                ? emailOrUser.slice(0, -USERNAME_DOMAIN_SUFFIX.length)
+                : emailOrUser;
+        }
+
+        function normalizeUsernameToFirebaseEmail(rawInput) {
+            const clean = String(rawInput || "").trim().toLowerCase().replace(/\s+/g, "");
+            if (!clean) return "";
+            return clean.includes("@") ? clean : `${clean}${USERNAME_DOMAIN_SUFFIX}`;
+        }
+
+        // ==================== FIREBASE INITIALIZATION & REALTIME SYNC ====================
+        function initFirebaseIfConfigured() {
+            const cfg = DEFAULT_FIREBASE_CONFIG;
+
+            try {
+                if (!firebase.apps.length) {
+                    firebaseAppInstance = firebase.initializeApp(cfg);
+                } else {
+                    firebaseAppInstance = firebase.app();
+                }
+                firebaseDb = firebase.database();
+
+                firebase.auth().onAuthStateChanged((user) => {
+                    firebaseCurrentUser = user;
+                    const fbBadge = document.getElementById("firebase-auth-badge");
+                    const fbUserLabel = document.getElementById("firebase-user-label");
+                    if (user) {
+                        sessionStorage.setItem(SITE_SESSION_KEY, "true");
+                        document.getElementById("site-access-gate").classList.add("hidden");
+                        if (fbBadge) {
+                            fbBadge.classList.remove("hidden");
+                            fbBadge.classList.add("inline-flex");
+                        }
+                        if (fbUserLabel) fbUserLabel.textContent = `User: ${formatDisplayUsername(user.email)}`;
+                        attachFirebaseRealtimeListeners();
+                    } else {
+                        if (fbBadge) {
+                            fbBadge.classList.add("hidden");
+                            fbBadge.classList.remove("inline-flex");
+                        }
+                    }
+                });
+                return true;
+            } catch (e) {
+                console.error("Firebase init error:", e);
+                return false;
+            }
+        }
+
+        function attachFirebaseRealtimeListeners() {
+            if (!firebaseDb || !firebaseCurrentUser) return;
+
+            firebaseDb.ref("fog_system/datasets").on("value", (snapshot) => {
+                const val = snapshot.val();
+                if (val && typeof val === "object") {
+                    isApplyingRemoteSync = true;
+                    mockDatasets = { ...mockDatasets, ...val };
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(mockDatasets));
+                    renderDashboard();
+                    isApplyingRemoteSync = false;
+                }
+            }, (err) => {
+                console.warn("Firebase read denied or offline:", err.message);
+            });
+
+            firebaseDb.ref("fog_system/master").on("value", (snapshot) => {
+                const val = snapshot.val();
+                if (val && typeof val === "object") {
+                    isApplyingRemoteSync = true;
+                    if (val.masterUnits) masterUnits = val.masterUnits;
+                    if (val.masterOilCatalog) masterOilCatalog = val.masterOilCatalog;
+                    if (val.locationOilConfig) locationOilConfig = val.locationOilConfig;
+                    localStorage.setItem(MASTER_UNITS_KEY, JSON.stringify(masterUnits));
+                    localStorage.setItem(MASTER_OIL_KEY, JSON.stringify(masterOilCatalog));
+                    localStorage.setItem(LT_CONFIG_STORAGE_KEY, JSON.stringify(locationOilConfig));
+                    renderDashboard();
+                    isApplyingRemoteSync = false;
+                }
+            });
+        }
+
+        async function pushDatasetsToFirebase() {
+            if (!firebaseDb || !firebaseCurrentUser || isApplyingRemoteSync) return;
+            try {
+                await firebaseDb.ref("fog_system/datasets").set(mockDatasets);
+                await firebaseDb.ref("fog_system/lastUpdatedBy").set({
+                    user: formatDisplayUsername(firebaseCurrentUser.email),
+                    updatedAt: new Date().toISOString()
+                });
+            } catch (err) {
+                showToast("Gagal sinkron ke Firebase: " + err.message);
+            }
+        }
+
+        async function pushMasterToFirebase() {
+            if (!firebaseDb || !firebaseCurrentUser || isApplyingRemoteSync) return;
+            try {
+                await firebaseDb.ref("fog_system/master").set({
+                    masterUnits,
+                    masterOilCatalog,
+                    locationOilConfig
+                });
+            } catch (err) {
+                console.warn("Firebase master push failed:", err.message);
+            }
+        }
+
+        async function handleFirebaseLogin(e) {
+            e.preventDefault();
+            const errEl = document.getElementById("fb-login-error");
+            errEl.classList.add("hidden");
+
+            if (!firebase.apps.length) {
+                initFirebaseIfConfigured();
+            }
+
+            const rawUsername = document.getElementById("fb-login-username").value.trim();
+            const authEmail = normalizeUsernameToFirebaseEmail(rawUsername);
+            const password = document.getElementById("fb-login-password").value;
+            const btn = document.getElementById("btn-fb-submit");
+            btn.disabled = true;
+
+            try {
+                await firebase.auth().signInWithEmailAndPassword(authEmail, password);
+                sessionStorage.setItem(SITE_SESSION_KEY, "true");
+                document.getElementById("fb-login-password").value = "";
+                document.getElementById("site-access-gate").classList.add("hidden");
+                showToast(`Selamat datang, ${formatDisplayUsername(authEmail)}!`);
+            } catch (err) {
+                errEl.textContent = "Login gagal: Username atau password salah.";
+                errEl.classList.remove("hidden");
+            } finally {
+                btn.disabled = false;
+            }
+        }
+
+        // ==================== WEBSITE ACCESS GATE ====================
+        function checkSiteAccessGate() {
+            const isUnlocked = sessionStorage.getItem(SITE_SESSION_KEY) === "true";
+            const gate = document.getElementById("site-access-gate");
+            if (isUnlocked) {
+                gate.classList.add("hidden");
+            } else {
+                gate.classList.remove("hidden");
+            }
+        }
+
+        async function lockSiteAccess() {
+            sessionStorage.removeItem(SITE_SESSION_KEY);
+            if (firebase.apps.length && firebase.auth().currentUser) {
+                try { await firebase.auth().signOut(); } catch (e) {}
+            }
+            document.getElementById("fb-login-password").value = "";
+            document.getElementById("fb-login-error").classList.add("hidden");
+            document.getElementById("site-access-gate").classList.remove("hidden");
+        }
+
+        // ==================== MASTER DATA & ADMIN PIN STATE ====================
+        const defaultMasterUnits = {
+            maintanks: [
+                { name: "Maintank Kelanis", cap: 500000 },
+                { name: "Maintank SERA", cap: 250000 }
+            ],
+            fuelUnits: [
+                { id: "FT-01", type: "Fuel Truck", cap: 15000 },
+                { id: "FT-02", type: "Fuel Truck", cap: 15000 },
+                { id: "FT-03", type: "Fuel Truck", cap: 15000 },
+                { id: "FT-04", type: "Fuel Truck", cap: 15000 },
+                { id: "Fuel Skid", type: "Fuel Skid", cap: 25000 }
+            ],
+            lubeTrucks: [
+                { id: "LT-01", area: "Pit Utara & Crusher" },
+                { id: "LT-02", area: "Pit Selatan" },
+                { id: "LT-03", area: "Workshop Utama" }
+            ]
+        };
+
+        const defaultMasterOilCatalog = [
+            { name: "Engine Oil SAE 15W-40", cat: "Oil", unit: "L" },
+            { name: "Hydraulic Oil ISO VG 46", cat: "Oil", unit: "L" },
+            { name: "Transmission Oil SAE 30", cat: "Oil", unit: "L" },
+            { name: "Final Drive Oil SAE 50", cat: "Oil", unit: "L" },
+            { name: "Heavy Duty Grease EP-2", cat: "Grease", unit: "Kg" }
+        ];
+
+        const defaultLocationOilConfig = {
+            "Gudang": ["Engine Oil SAE 15W-40", "Hydraulic Oil ISO VG 46", "Transmission Oil SAE 30", "Final Drive Oil SAE 50", "Heavy Duty Grease EP-2"],
+            "Lube Station": ["Engine Oil SAE 15W-40", "Hydraulic Oil ISO VG 46", "Transmission Oil SAE 30", "Final Drive Oil SAE 50", "Heavy Duty Grease EP-2"],
+            "LT-01": ["Engine Oil SAE 15W-40", "Hydraulic Oil ISO VG 46", "Heavy Duty Grease EP-2"],
+            "LT-02": ["Engine Oil SAE 15W-40", "Final Drive Oil SAE 50", "Heavy Duty Grease EP-2"],
+            "LT-03": ["Hydraulic Oil ISO VG 46", "Transmission Oil SAE 30", "Heavy Duty Grease EP-2"]
+        };
+
+        let masterUnits = JSON.parse(localStorage.getItem(MASTER_UNITS_KEY)) || JSON.parse(JSON.stringify(defaultMasterUnits));
+        let masterOilCatalog = JSON.parse(localStorage.getItem(MASTER_OIL_KEY)) || JSON.parse(JSON.stringify(defaultMasterOilCatalog));
+        let locationOilConfig = JSON.parse(localStorage.getItem(LT_CONFIG_STORAGE_KEY)) || JSON.parse(JSON.stringify(defaultLocationOilConfig));
+
+        function saveMasterDataToStorage() {
+            localStorage.setItem(MASTER_UNITS_KEY, JSON.stringify(masterUnits));
+            localStorage.setItem(MASTER_OIL_KEY, JSON.stringify(masterOilCatalog));
+            localStorage.setItem(LT_CONFIG_STORAGE_KEY, JSON.stringify(locationOilConfig));
+            pushMasterToFirebase();
+        }
+
+        // ==================== MOCK & PERSISTENT DATASETS ====================
+        const defaultMockDatasets = {
+            "2026-12-06": {
+                "Shift 1": {
+                    maintank: [
+                        { name: "Maintank Kelanis", cap: 500000, awal: 378500, in: 25000, out: 20000, akhir: 383500 },
+                        { name: "Maintank SERA", cap: 250000, awal: 186200, in: 15000, out: 12000, akhir: 189200 }
+                    ],
+                    fuelUnits: [
+                        { id: "FT-01", type: "Fuel Truck", cap: 15000, awal: 11000, in: 8000, out: 6500, akhir: 12500, status: "Ready" },
+                        { id: "FT-02", type: "Fuel Truck", cap: 15000, awal: 12000, in: 7000, out: 5500, akhir: 13500, status: "Ready" },
+                        { id: "FT-03", type: "Fuel Truck", cap: 15000, awal: 13000, in: 7500, out: 6500, akhir: 14000, status: "Ready" },
+                        { id: "FT-04", type: "Fuel Truck", cap: 15000, awal: 9500, in: 0, out: 5000, akhir: 4500, status: "Breakdown" },
+                        { id: "Fuel Skid", type: "Fuel Skid", cap: 25000, awal: 16400, in: 4000, out: 2900, akhir: 17500, status: "Ready" }
+                    ],
+                    oilGrease: [
+                        { loc: "Gudang", name: "Engine Oil SAE 15W-40", cat: "Oil", awal: 6600, in: 400, out: 150, akhir: 6850, unit: "L" },
+                        { loc: "Gudang", name: "Hydraulic Oil ISO VG 46", cat: "Oil", awal: 1700, in: 0, out: 50, akhir: 1650, unit: "L" },
+                        { loc: "Gudang", name: "Heavy Duty Grease EP-2", cat: "Grease", awal: 190, in: 0, out: 10, akhir: 180, unit: "Kg" },
+                        { loc: "LT-01", name: "Engine Oil SAE 15W-40", cat: "Oil", awal: 800, in: 200, out: 120, akhir: 880, unit: "L" },
+                        { loc: "LT-01", name: "Heavy Duty Grease EP-2", cat: "Grease", awal: 260, in: 40, out: 20, akhir: 280, unit: "Kg" },
+                        { loc: "LT-02", name: "Final Drive Oil SAE 50", cat: "Oil", awal: 600, in: 150, out: 80, akhir: 670, unit: "L" },
+                        { loc: "LT-03", name: "Hydraulic Oil ISO VG 46", cat: "Oil", awal: 400, in: 0, out: 30, akhir: 370, unit: "L" },
+                        { loc: "Lube Station", name: "Transmission Oil SAE 30", cat: "Oil", awal: 1100, in: 0, out: 50, akhir: 1050, unit: "L" }
+                    ],
+                    lubeTruck: [
+                        { id: "LT-01", area: "Pit Utara & Crusher", status: "Ready", note: "Operasional Shift 1 Normal" },
+                        { id: "LT-02", area: "Pit Selatan", status: "Ready", note: "Operasional Shift 1 Normal" },
+                        { id: "LT-03", area: "Workshop Utama", status: "Ready", note: "Standby P2H Selesai" }
+                    ]
+                },
+                "Shift 2": {
+                    maintank: [
+                        { name: "Maintank Kelanis", cap: 500000, awal: 383500, in: 0, out: 18000, akhir: 365500 },
+                        { name: "Maintank SERA", cap: 250000, awal: 189200, in: 10000, out: 11000, akhir: 188200 }
+                    ],
+                    fuelUnits: [
+                        { id: "FT-01", type: "Fuel Truck", cap: 15000, awal: 12500, in: 5000, out: 7200, akhir: 10300, status: "Ready" },
+                        { id: "FT-02", type: "Fuel Truck", cap: 15000, awal: 13500, in: 4000, out: 6800, akhir: 10700, status: "Ready" },
+                        { id: "FT-03", type: "Fuel Truck", cap: 15000, awal: 14000, in: 0, out: 5500, akhir: 8500, status: "Standby" },
+                        { id: "FT-04", type: "Fuel Truck", cap: 15000, awal: 4500, in: 0, out: 0, akhir: 4500, status: "Breakdown" },
+                        { id: "Fuel Skid", type: "Fuel Skid", cap: 25000, awal: 17500, in: 9000, out: 4100, akhir: 22400, status: "Ready" }
+                    ],
+                    oilGrease: [
+                        { loc: "Gudang", name: "Engine Oil SAE 15W-40", cat: "Oil", awal: 6850, in: 0, out: 250, akhir: 6600, unit: "L" },
+                        { loc: "Gudang", name: "Hydraulic Oil ISO VG 46", cat: "Oil", awal: 1650, in: 200, out: 100, akhir: 1750, unit: "L" },
+                        { loc: "Gudang", name: "Heavy Duty Grease EP-2", cat: "Grease", awal: 180, in: 50, out: 20, akhir: 210, unit: "Kg" },
+                        { loc: "LT-01", name: "Engine Oil SAE 15W-40", cat: "Oil", awal: 880, in: 100, out: 140, akhir: 840, unit: "L" },
+                        { loc: "LT-02", name: "Final Drive Oil SAE 50", cat: "Oil", awal: 670, in: 0, out: 90, akhir: 580, unit: "L" },
+                        { loc: "LT-03", name: "Hydraulic Oil ISO VG 46", cat: "Oil", awal: 370, in: 100, out: 40, akhir: 430, unit: "L" }
+                    ],
+                    lubeTruck: [
+                        { id: "LT-01", area: "Pit Utara & Crusher", status: "Ready", note: "Service Unit Hauler" },
+                        { id: "LT-02", area: "Pit Selatan", status: "Standby", note: "Menunggu Jadwal PM" },
+                        { id: "LT-03", area: "Workshop Utama", status: "Ready", note: "Operasional Normal" }
+                    ]
+                }
+            }
+        };
+
+        let mockDatasets = JSON.parse(localStorage.getItem(STORAGE_KEY)) || defaultMockDatasets;
+        let currentDate = "2026-12-06";
+        let currentShift = "Shift 1";
+        let currentOilLocFilter = "Semua";
+        let currentPageView = "all";
+        let maintankChartInstance = null;
+
+        function saveDatasetsToStorage() {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(mockDatasets));
+            pushDatasetsToFirebase();
+        }
+
+        function fmtNum(n) {
+            return new Intl.NumberFormat('id-ID').format(Number(n) || 0);
+        }
+
+        function formatIndoDate(isoStr) {
+            if (!isoStr || !isoStr.includes('-')) return isoStr;
+            const months = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];
+            const [y, m, d] = isoStr.split("-");
+            return `${d} ${months[parseInt(m, 10) - 1]} ${y}`;
+        }
+
+        function normalizeExcelDate(rawVal) {
+            if (rawVal === null || rawVal === undefined || rawVal === "") return currentDate;
+            if (typeof rawVal === "number") {
+                const utcDays = Math.floor(rawVal - 25569);
+                const d = new Date(utcDays * 86400 * 1000);
+                return d.toISOString().split("T")[0];
+            }
+            const str = String(rawVal).trim();
+            if (/^\d{4}-\d{2}-\d{2}/.test(str)) return str.slice(0, 10);
+            const parts = str.split(/[\/\-]/);
+            if (parts.length === 3) {
+                let p0 = parseInt(parts[0], 10), p1 = parseInt(parts[1], 10), p2 = parseInt(parts[2], 10);
+                if (p2 < 100) p2 += 2000;
+                const month = p0 > 12 ? p1 : p0;
+                const day = p0 > 12 ? p0 : p1;
+                return `${p2}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+            }
+            return currentDate;
+        }
+
+        function getActiveData() {
+            if (!mockDatasets[currentDate]) {
+                mockDatasets[currentDate] = {
+                    "Shift 1": createTemplateShiftData(),
+                    "Shift 2": createTemplateShiftData()
+                };
+            }
+            if (!mockDatasets[currentDate][currentShift]) {
+                mockDatasets[currentDate][currentShift] = createTemplateShiftData();
+            }
+            return mockDatasets[currentDate][currentShift];
+        }
+
+        function createTemplateShiftData() {
+            return {
+                maintank: masterUnits.maintanks.map(m => ({ name: m.name, cap: m.cap, awal: 0, in: 0, out: 0, akhir: 0 })),
+                fuelUnits: masterUnits.fuelUnits.map(u => ({ id: u.id, type: u.type, cap: u.cap, awal: 0, in: 0, out: 0, akhir: 0, status: "Ready" })),
+                oilGrease: [],
+                lubeTruck: masterUnits.lubeTrucks.map(lt => ({ id: lt.id, area: lt.area, status: "Ready", note: "-" }))
+            };
+        }
+
+        // ==================== SECTION SWITCHER ====================
+        function setDashboardPageView(view) {
+            currentPageView = view;
+            const fuelSec = document.getElementById('page-section-fuel');
+            const oilSec = document.getElementById('page-section-oil');
+            const divider = document.getElementById('page-section-divider');
+            const jumpToOil = document.getElementById('btn-jump-to-oil');
+            const jumpToFuel = document.getElementById('btn-jump-to-fuel');
+
+            ['all', 'fuel', 'oil'].forEach(v => {
+                const btn = document.getElementById(`pageview-btn-${v}`);
+                if (!btn) return;
+                btn.className = (v === view)
+                    ? "inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-bold bg-navy-900 text-white shadow-sm transition cursor-pointer"
+                    : "inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition cursor-pointer";
+            });
+
+            if (view === 'all') {
+                fuelSec.classList.remove('hidden');
+                oilSec.classList.remove('hidden');
+                divider.classList.remove('hidden');
+                if (jumpToOil) jumpToOil.classList.remove('hidden');
+                if (jumpToFuel) jumpToFuel.classList.remove('hidden');
+            } else if (view === 'fuel') {
+                fuelSec.classList.remove('hidden');
+                oilSec.classList.add('hidden');
+                divider.classList.add('hidden');
+                if (jumpToOil) jumpToOil.classList.add('hidden');
+            } else if (view === 'oil') {
+                fuelSec.classList.add('hidden');
+                oilSec.classList.remove('hidden');
+                divider.classList.add('hidden');
+                if (jumpToFuel) jumpToFuel.classList.add('hidden');
+            }
+        }
+
+        function jumpToSection(sectionId) {
+            if (currentPageView !== 'all') {
+                setDashboardPageView(sectionId === 'page-section-fuel' ? 'fuel' : 'oil');
+            }
+            const el = document.getElementById(sectionId);
+            if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        // ==================== RENDER DASHBOARD ====================
+        function renderDashboard() {
+            const data = getActiveData();
+
+            document.getElementById("badge-maintank-shift").textContent = `${formatIndoDate(currentDate)} • ${currentShift}`;
+            document.getElementById("modal-manual-subtitle").textContent = `Tanggal: ${currentDate} • ${currentShift}`;
+
+            // KPI Calculations
+            const totalMaintank = data.maintank.reduce((acc, m) => acc + (Number(m.akhir) || 0), 0);
+            const totalUnitSolar = data.fuelUnits.reduce((acc, u) => acc + (Number(u.akhir) || 0), 0);
+            const totalSolar = totalMaintank + totalUnitSolar;
+
+            document.getElementById("kpi-total-solar").textContent = `${fmtNum(totalSolar)} L`;
+            document.getElementById("kpi-solar-breakdown").textContent = `Maintank: ${fmtNum(totalMaintank)} L • Unit: ${fmtNum(totalUnitSolar)} L`;
+
+            const totalOil = data.oilGrease.filter(i => i.unit === "L").reduce((acc, i) => acc + (Number(i.akhir) || 0), 0);
+            const totalGrease = data.oilGrease.filter(i => i.unit === "Kg").reduce((acc, i) => acc + (Number(i.akhir) || 0), 0);
+            document.getElementById("kpi-total-oil").textContent = `${fmtNum(totalOil)} L`;
+            document.getElementById("kpi-total-grease").textContent = `${fmtNum(totalGrease)} Kg`;
+            document.getElementById("kpi-oil-loc-count").textContent = `Gudang, Lube Station & ${masterUnits.lubeTrucks.length} LT`;
+
+            const ftReady = data.fuelUnits.filter(u => u.status === "Ready").length;
+            const ftTotal = data.fuelUnits.length;
+            const ftBd = data.fuelUnits.filter(u => u.status === "Breakdown").length;
+            const ftPct = ftTotal > 0 ? Math.round((ftReady / ftTotal) * 100) : 0;
+            document.getElementById("kpi-ft-ready").textContent = `${ftReady} / ${ftTotal}`;
+            document.getElementById("kpi-ft-pct").textContent = `${ftPct}% Ready`;
+            document.getElementById("kpi-ft-bd").textContent = ftBd > 0 ? `${ftBd} Breakdown` : "0 Breakdown";
+
+            const ltReady = data.lubeTruck.filter(l => l.status === "Ready").length;
+            const ltTotal = data.lubeTruck.length;
+            const ltPct = ltTotal > 0 ? Math.round((ltReady / ltTotal) * 100) : 0;
+            document.getElementById("kpi-lt-ready").textContent = `${ltReady} / ${ltTotal}`;
+            document.getElementById("kpi-lt-pct").textContent = `${ltPct}% Ready`;
+            document.getElementById("kpi-lt-names").textContent = `Armada ${masterUnits.lubeTrucks.map(l => l.id).join(', ')}`;
+            document.getElementById("kpi-lt-status-text").textContent = ltReady === ltTotal ? "Semua Siap Operasi" : `${ltTotal - ltReady} Unit Non-Ready`;
+
+            // Maintank Progress Cards
+            const mtContainer = document.getElementById("maintank-progress-list");
+            mtContainer.innerHTML = data.maintank.map((mt, idx) => {
+                const pct = mt.cap > 0 ? Math.min(100, Math.round((mt.akhir / mt.cap) * 100)) : 0;
+                const barColor = idx === 0 ? "bg-amber-500" : "bg-blue-600";
+                const badgeBg = idx === 0 ? "bg-amber-50 text-amber-700 border-amber-200" : "bg-blue-50 text-blue-700 border-blue-200";
+                return `
+                    <div class="p-3.5 rounded-xl bg-slate-50/90 border border-slate-200/70">
+                        <div class="flex items-center justify-between mb-1.5">
+                            <span class="font-bold text-sm text-slate-800">${mt.name}</span>
+                            <span class="text-xs font-bold px-2 py-0.5 rounded-md border ${badgeBg}">${pct}% Kapasitas</span>
+                        </div>
+                        <div class="flex items-baseline justify-between text-xs text-slate-500 mb-2">
+                            <span>Aktual: <strong class="text-slate-900 text-sm">${fmtNum(mt.akhir)} L</strong> / ${fmtNum(mt.cap)} L</span>
+                            <span>In: <strong class="text-emerald-600">+${fmtNum(mt.in)}</strong> | Out: <strong class="text-amber-600">-${fmtNum(mt.out)}</strong></span>
+                        </div>
+                        <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">
+                            <div class="${barColor} h-full rounded-full transition-all duration-500" style="width: ${pct}%"></div>
+                        </div>
+                    </div>
+                `;
+            }).join("");
+
+            renderMaintankChart(data.maintank);
+
+            // Fuel Units Table
+            const fuBody = document.getElementById("fuel-units-tbody");
+            let sumCap = 0, sumAwal = 0, sumIn = 0, sumOut = 0, sumAkhir = 0;
+
+            fuBody.innerHTML = data.fuelUnits.map(u => {
+                sumCap += Number(u.cap) || 0;
+                sumAwal += Number(u.awal) || 0;
+                sumIn += Number(u.in) || 0;
+                sumOut += Number(u.out) || 0;
+                sumAkhir += Number(u.akhir) || 0;
+
+                const statusBadge = getStatusBadge(u.status);
+                const iconType = u.type === "Fuel Skid" ? "container" : "truck";
+
+                return `
+                    <tr class="hover:bg-slate-50/90 transition">
+                        <td class="py-3 px-3 font-semibold text-slate-800">
+                            <div class="flex items-center gap-2">
+                                <span class="p-1.5 rounded-lg bg-slate-100 text-slate-600">
+                                    <i data-lucide="${iconType}" class="w-3.5 h-3.5"></i>
+                                </span>
+                                <div>
+                                    <div>${u.id}</div>
+                                    <div class="text-[10px] font-normal text-slate-400">${u.type}</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td class="py-3 px-3 text-right text-slate-500">${fmtNum(u.cap)} L</td>
+                        <td class="py-3 px-3 text-right font-medium text-slate-700">${fmtNum(u.awal)}</td>
+                        <td class="py-3 px-3 text-right font-semibold text-emerald-600">+${fmtNum(u.in)}</td>
+                        <td class="py-3 px-3 text-right font-semibold text-amber-600">-${fmtNum(u.out)}</td>
+                        <td class="py-3 px-3 text-right font-bold text-slate-900">${fmtNum(u.akhir)} L</td>
+                        <td class="py-3 px-3 text-center">${statusBadge}</td>
+                    </tr>
+                `;
+            }).join("");
+
+            document.getElementById("fuel-units-tfoot").innerHTML = `
+                <tr>
+                    <td class="py-3 px-3">Total Armada Fuel</td>
+                    <td class="py-3 px-3 text-right">${fmtNum(sumCap)} L</td>
+                    <td class="py-3 px-3 text-right">${fmtNum(sumAwal)}</td>
+                    <td class="py-3 px-3 text-right text-emerald-700">+${fmtNum(sumIn)}</td>
+                    <td class="py-3 px-3 text-right text-amber-700">-${fmtNum(sumOut)}</td>
+                    <td class="py-3 px-3 text-right text-slate-900">${fmtNum(sumAkhir)} L</td>
+                    <td class="py-3 px-3 text-center text-xs text-slate-500">${ftReady}/${ftTotal} Ready</td>
+                </tr>
+            `;
+
+            // Location Filter Pills
+            const allLocations = ["Semua", "Gudang", "Lube Station", ...masterUnits.lubeTrucks.map(lt => lt.id)];
+            if (!allLocations.includes(currentOilLocFilter)) currentOilLocFilter = "Semua";
+            document.getElementById("oil-location-filters").innerHTML = allLocations.map(loc => {
+                const active = loc === currentOilLocFilter;
+                return `<button type="button" onclick="filterOilLocation('${loc}')"
+                    class="oil-loc-btn px-2.5 py-1 rounded-lg text-xs font-semibold transition cursor-pointer ${active ? 'bg-navy-900 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}">
+                    ${loc}
+                </button>`;
+            }).join("");
+
+            // Oil & Grease Table
+            const ogBody = document.getElementById("oil-grease-tbody");
+            const filteredOil = currentOilLocFilter === "Semua"
+                ? data.oilGrease
+                : data.oilGrease.filter(item => item.loc === currentOilLocFilter);
+
+            if (filteredOil.length === 0) {
+                ogBody.innerHTML = `
+                    <tr>
+                        <td colspan="7" class="py-8 text-center text-slate-400 text-xs">
+                            Belum ada data transaksi Oil & Grease untuk lokasi <strong>${currentOilLocFilter}</strong> pada shift ini.
+                        </td>
+                    </tr>
+                `;
+            } else {
+                ogBody.innerHTML = filteredOil.map(item => {
+                    const locColor = item.loc === "Gudang"
+                        ? "bg-purple-50 text-purple-700 border-purple-200"
+                        : item.loc.startsWith("LT")
+                        ? "bg-indigo-50 text-indigo-700 border-indigo-200"
+                        : "bg-teal-50 text-teal-700 border-teal-200";
+                    return `
+                        <tr class="hover:bg-slate-50/90 transition">
+                            <td class="py-3 px-3">
+                                <span class="text-xs font-semibold px-2 py-0.5 rounded-md border ${locColor}">
+                                    ${item.loc}
+                                </span>
+                            </td>
+                            <td class="py-3 px-3 font-semibold text-slate-800">${item.name}</td>
+                            <td class="py-3 px-3 text-right text-slate-600">${fmtNum(item.awal)}</td>
+                            <td class="py-3 px-3 text-right font-semibold text-emerald-600">+${fmtNum(item.in)}</td>
+                            <td class="py-3 px-3 text-right font-semibold text-amber-600">-${fmtNum(item.out)}</td>
+                            <td class="py-3 px-3 text-right font-bold text-slate-900">${fmtNum(item.akhir)}</td>
+                            <td class="py-3 px-3 text-center">
+                                <span class="text-xs font-bold text-slate-500 bg-slate-100 px-2 py-0.5 rounded">${item.unit}</span>
+                            </td>
+                        </tr>
+                    `;
+                }).join("");
+            }
+
+            // Lube Truck Readiness Cards
+            const ltList = document.getElementById("lube-truck-list");
+            ltList.innerHTML = data.lubeTruck.map(lt => {
+                const statusBadge = getStatusBadge(lt.status);
+                const allowedOils = locationOilConfig[lt.id] || [];
+                const oilChips = allowedOils.length > 0
+                    ? allowedOils.map(o => `<span class="text-[10px] font-medium px-1.5 py-0.5 rounded bg-indigo-50/80 text-indigo-700 border border-indigo-100">${o.replace('Engine Oil ', '').replace('Hydraulic Oil ', 'Hyd ').replace('Transmission Oil ', 'Trans ').replace('Final Drive Oil ', 'FD ').replace('Heavy Duty ', '')}</span>`).join('')
+                    : `<span class="text-[10px] text-slate-400 italic">Belum diatur di Master Unit</span>`;
+
+                return `
+                    <div class="p-3.5 rounded-xl border border-slate-200/80 bg-slate-50/60 hover:bg-white transition">
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center gap-3">
+                                <div class="w-9 h-9 rounded-xl bg-navy-900 text-amber-400 font-extrabold text-xs flex items-center justify-center shrink-0">
+                                    ${lt.id}
+                                </div>
+                                <div>
+                                    <div class="text-sm font-bold text-slate-800">${lt.area}</div>
+                                    <div class="text-xs text-slate-500">${lt.note}</div>
+                                </div>
+                            </div>
+                            ${statusBadge}
+                        </div>
+                        <div class="mt-2.5 pt-2 border-t border-slate-200/60 flex flex-wrap gap-1">
+                            ${oilChips}
+                        </div>
+                    </div>
+                `;
+            }).join("");
+
+            lucide.createIcons();
+        }
+
+        function getStatusBadge(status) {
+            if (status === "Ready") {
+                return `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Ready
+                </span>`;
+            } else if (status === "Standby") {
+                return `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200">
+                    <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span> Standby
+                </span>`;
+            } else {
+                return `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200">
+                    <span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span> Breakdown
+                </span>`;
+            }
+        }
+
+        function renderMaintankChart(maintanks) {
+            const ctx = document.getElementById('maintankChart').getContext('2d');
+            if (maintankChartInstance) {
+                maintankChartInstance.destroy();
+            }
+
+            maintankChartInstance = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: maintanks.map(m => m.name.replace("Maintank ", "")),
+                    datasets: [
+                        { label: 'Stock Awal', data: maintanks.map(m => m.awal), backgroundColor: '#94A3B8', borderRadius: 6 },
+                        { label: 'Stock In', data: maintanks.map(m => m.in), backgroundColor: '#10B981', borderRadius: 6 },
+                        { label: 'Stock Out', data: maintanks.map(m => m.out), backgroundColor: '#F59E0B', borderRadius: 6 },
+                        { label: 'Stock Akhir', data: maintanks.map(m => m.akhir), backgroundColor: '#0F172A', borderRadius: 6 }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: { boxWidth: 10, font: { size: 11, family: 'Inter' } }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                font: { size: 10 },
+                                callback: (v) => (v / 1000) + 'k'
+                            },
+                            grid: { color: '#F1F5F9' }
+                        },
+                        x: {
+                            ticks: { font: { size: 11, weight: '600' } },
+                            grid: { display: false }
+                        }
+                    }
+                }
+            });
+        }
+
+        // ==================== FILTERS & CONTROLS ====================
+        document.getElementById("filter-date").addEventListener("change", (e) => {
+            currentDate = e.target.value || "2026-12-06";
+            renderDashboard();
+            showToast(`Menampilkan data tanggal ${formatIndoDate(currentDate)} (${currentShift})`);
+        });
+
+        function selectShift(shift) {
+            currentShift = shift;
+            document.querySelectorAll(".shift-btn").forEach(btn => {
+                btn.classList.remove("bg-amber-500", "text-navy-950", "shadow-sm");
+                btn.classList.add("text-slate-300", "hover:text-white");
+            });
+            const activeBtn = shift === "Shift 1" ? document.getElementById("btn-shift-1") : document.getElementById("btn-shift-2");
+            activeBtn.classList.add("bg-amber-500", "text-navy-950", "shadow-sm");
+            activeBtn.classList.remove("text-slate-300", "hover:text-white");
+
+            renderDashboard();
+        }
+
+        function filterOilLocation(loc) {
+            currentOilLocFilter = loc;
+            renderDashboard();
+        }
+
+        // ==================== MANUAL INPUT MODAL LOGIC ====================
+        function openModal(id) {
+            const modal = document.getElementById(id);
+            modal.classList.remove("hidden");
+            modal.classList.add("flex");
+            if (id === "modal-manual") {
+                toggleManualFields();
+            }
+        }
+
+        function closeModal(id) {
+            const modal = document.getElementById(id);
+            modal.classList.add("hidden");
+            modal.classList.remove("flex");
+        }
+
+        function toggleManualFields() {
+            const cat = document.getElementById("input-category").value;
+            const targetSelect = document.getElementById("input-target");
+            const labelTarget = document.getElementById("label-target");
+            const fieldOilType = document.getElementById("field-oil-type");
+            const fieldStockNums = document.getElementById("field-stock-numbers");
+            const fieldStockPrev = document.getElementById("field-stock-preview");
+            const fieldReadiness = document.getElementById("field-readiness");
+            const fieldLtArea = document.getElementById("field-lt-area");
+
+            targetSelect.onchange = null;
+            fieldOilType.classList.add("hidden");
+            fieldStockNums.classList.remove("hidden");
+            fieldStockPrev.classList.remove("hidden");
+            fieldReadiness.classList.add("hidden");
+            fieldLtArea.classList.add("hidden");
+            document.querySelectorAll(".unit-hint").forEach(el => el.textContent = "(L)");
+
+            if (cat === "maintank") {
+                labelTarget.textContent = "Pilih Maintank";
+                targetSelect.innerHTML = masterUnits.maintanks.map(m => `<option value="${m.name}">${m.name} (Kap. ${fmtNum(m.cap)} L)</option>`).join('');
+            } else if (cat === "fuel_unit") {
+                labelTarget.textContent = "Pilih Unit Fuel";
+                targetSelect.innerHTML = masterUnits.fuelUnits.map(u => `<option value="${u.id}">${u.id} (${u.type} - ${fmtNum(u.cap)} L)</option>`).join('');
+                fieldReadiness.classList.remove("hidden");
+            } else if (cat === "oil_grease") {
+                labelTarget.textContent = "Lokasi Penyimpanan / Unit";
+                const locs = ["Gudang", "Lube Station", ...masterUnits.lubeTrucks.map(lt => lt.id)];
+                targetSelect.innerHTML = locs.map(l => `<option value="${l}">${l}</option>`).join('');
+                fieldOilType.classList.remove("hidden");
+                targetSelect.onchange = updateOilDropdownByLocation;
+                updateOilDropdownByLocation();
+            } else if (cat === "lube_truck") {
+                labelTarget.textContent = "Pilih Unit Lube Truck";
+                targetSelect.innerHTML = masterUnits.lubeTrucks.map(lt => `<option value="${lt.id}">${lt.id} (${lt.area})</option>`).join('');
+                fieldStockNums.classList.add("hidden");
+                fieldStockPrev.classList.add("hidden");
+                fieldReadiness.classList.remove("hidden");
+                fieldLtArea.classList.remove("hidden");
+            }
+            calcPreviewAkhir();
+        }
+
+        function updateOilDropdownByLocation() {
+            const loc = document.getElementById("input-target").value;
+            const oilSelect = document.getElementById("input-oil-name");
+            const allowedNames = locationOilConfig[loc] || masterOilCatalog.map(o => o.name);
+            const items = masterOilCatalog.filter(o => allowedNames.includes(o.name));
+
+            oilSelect.innerHTML = items.map(o => `<option value="${o.name}" data-unit="${o.unit}" data-cat="${o.cat}">${o.name} (${o.unit})</option>`).join("");
+            updateOilUnitHint();
+        }
+
+        function updateOilUnitHint() {
+            const oilSelect = document.getElementById("input-oil-name");
+            const opt = oilSelect.options[oilSelect.selectedIndex];
+            const unit = opt ? (opt.getAttribute("data-unit") || "L") : "L";
+            document.querySelectorAll(".unit-hint").forEach(el => el.textContent = `(${unit})`);
+            calcPreviewAkhir();
+        }
+
+        function calcPreviewAkhir() {
+            const awal = parseFloat(document.getElementById("input-stock-awal").value) || 0;
+            const masuk = parseFloat(document.getElementById("input-stock-in").value) || 0;
+            const keluar = parseFloat(document.getElementById("input-stock-out").value) || 0;
+            const akhir = Math.max(0, awal + masuk - keluar);
+
+            const cat = document.getElementById("input-category").value;
+            let unit = "L";
+            if (cat === "oil_grease") {
+                const oilSelect = document.getElementById("input-oil-name");
+                const opt = oilSelect.options[oilSelect.selectedIndex];
+                unit = opt ? (opt.getAttribute("data-unit") || "L") : "L";
+            }
+            document.getElementById("preview-stock-akhir").textContent = `${fmtNum(akhir)} ${unit}`;
+        }
+
+        async function handleManualSubmit(e) {
+            e.preventDefault();
+            const data = getActiveData();
+            const cat = document.getElementById("input-category").value;
+            const target = document.getElementById("input-target").value;
+            const awal = parseFloat(document.getElementById("input-stock-awal").value) || 0;
+            const masuk = parseFloat(document.getElementById("input-stock-in").value) || 0;
+            const keluar = parseFloat(document.getElementById("input-stock-out").value) || 0;
+            const akhir = Math.max(0, awal + masuk - keluar);
+            const readiness = document.getElementById("input-readiness").value;
+
+            if (cat === "maintank") {
+                const idx = data.maintank.findIndex(m => m.name === target);
+                if (idx >= 0) {
+                    data.maintank[idx] = { ...data.maintank[idx], awal, in: masuk, out: keluar, akhir };
+                }
+            } else if (cat === "fuel_unit") {
+                const idx = data.fuelUnits.findIndex(u => u.id === target);
+                if (idx >= 0) {
+                    data.fuelUnits[idx] = { ...data.fuelUnits[idx], awal, in: masuk, out: keluar, akhir, status: readiness };
+                }
+            } else if (cat === "oil_grease") {
+                const oilSelect = document.getElementById("input-oil-name");
+                const opt = oilSelect.options[oilSelect.selectedIndex];
+                const oilName = oilSelect.value;
+                const unit = opt ? (opt.getAttribute("data-unit") || "L") : "L";
+                const category = opt ? (opt.getAttribute("data-cat") || "Oil") : "Oil";
+
+                const idx = data.oilGrease.findIndex(o => o.loc === target && o.name === oilName);
+                if (idx >= 0) {
+                    data.oilGrease[idx] = { loc: target, name: oilName, cat: category, awal, in: masuk, out: keluar, akhir, unit };
+                } else {
+                    data.oilGrease.push({ loc: target, name: oilName, cat: category, awal, in: masuk, out: keluar, akhir, unit });
+                }
+            } else if (cat === "lube_truck") {
+                const note = document.getElementById("input-lt-note").value || "Diperbarui Manual";
+                const idx = data.lubeTruck.findIndex(l => l.id === target);
+                if (idx >= 0) {
+                    data.lubeTruck[idx] = { ...data.lubeTruck[idx], status: readiness, note };
+                }
+            }
+
+            saveDatasetsToStorage();
+            closeModal("modal-manual");
+            renderDashboard();
+            showToast(`Data ${target} (${currentShift}) tersimpan & disinkronkan ke Cloud!`);
+            document.getElementById("form-manual-input").reset();
+        }
+
+        // ==================== EXCEL UPLOAD & EXPORT ====================
+        function handleExcelUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const wb = XLSX.read(new Uint8Array(e.target.result), { type: 'array' });
+                    const data = getActiveData();
+
+                    if (wb.Sheets["Fuel_Maintank"]) {
+                        const rows = XLSX.utils.sheet_to_json(wb.Sheets["Fuel_Maintank"]);
+                        const filtered = rows.filter(r => normalizeExcelDate(r.Tanggal) === currentDate && (!r.Shift || r.Shift === currentShift));
+                        if (filtered.length > 0) {
+                            data.maintank = filtered.map(r => ({
+                                name: r.NamaTangki || "Maintank",
+                                cap: Number(r.Kapasitas) || 500000,
+                                awal: Number(r.StockAwal) || 0,
+                                in: Number(r.StockIn) || 0,
+                                out: Number(r.StockOut) || 0,
+                                akhir: Number(r.StockAkhir) || 0
+                            }));
+                        }
+                    }
+
+                    if (wb.Sheets["Fuel_Units"]) {
+                        const rows = XLSX.utils.sheet_to_json(wb.Sheets["Fuel_Units"]);
+                        const filtered = rows.filter(r => normalizeExcelDate(r.Tanggal) === currentDate && (!r.Shift || r.Shift === currentShift));
+                        if (filtered.length > 0) {
+                            data.fuelUnits = filtered.map(r => ({
+                                id: r.KodeUnit || "FT",
+                                type: String(r.KodeUnit || "").toLowerCase().includes("skid") ? "Fuel Skid" : "Fuel Truck",
+                                cap: Number(r.Kapasitas) || 15000,
+                                awal: Number(r.StockAwal) || 0,
+                                in: Number(r.StockIn) || 0,
+                                out: Number(r.StockOut) || 0,
+                                akhir: Number(r.StockAkhir) || 0,
+                                status: r.Readiness || "Ready"
+                            }));
+                        }
+                    }
+
+                    if (wb.Sheets["Oil_Grease"]) {
+                        const rows = XLSX.utils.sheet_to_json(wb.Sheets["Oil_Grease"]);
+                        const filtered = rows.filter(r => normalizeExcelDate(r.Tanggal) === currentDate && (!r.Shift || r.Shift === currentShift));
+                        if (filtered.length > 0) {
+                            data.oilGrease = filtered.map(r => ({
+                                loc: r.Lokasi || "Gudang",
+                                name: r.JenisOli || r.JenisItem || "Oil",
+                                cat: r.Kategori || "Oil",
+                                awal: Number(r.StockAwal) || 0,
+                                in: Number(r.StockIn) || 0,
+                                out: Number(r.StockOut) || 0,
+                                akhir: Number(r.StockAkhir) || 0,
+                                unit: r.Satuan || "L"
+                            }));
+                        }
+                    }
+
+                    if (wb.Sheets["LubeTruck_Readiness"]) {
+                        const rows = XLSX.utils.sheet_to_json(wb.Sheets["LubeTruck_Readiness"]);
+                        const filtered = rows.filter(r => normalizeExcelDate(r.Tanggal) === currentDate && (!r.Shift || r.Shift === currentShift));
+                        if (filtered.length > 0) {
+                            data.lubeTruck = filtered.map(r => ({
+                                id: r.KodeUnit || "LT-01",
+                                area: r.AreaOperasi || "-",
+                                status: r.Readiness || "Ready",
+                                note: r.Catatan || "-"
+                            }));
+                        }
+                    }
+
+                    saveDatasetsToStorage();
+                    renderDashboard();
+                    showToast(`Berhasil mengimpor laporan dari "${file.name}"!`);
+                } catch (err) {
+                    showToast("Gagal membaca file Excel: " + err.message);
+                }
+                event.target.value = "";
+            };
+            reader.readAsArrayBuffer(file);
+        }
+
+        function exportSyncExcel() {
+            const data = getActiveData();
+            const wb = XLSX.utils.book_new();
+
+            const mtRows = data.maintank.map(m => ({
+                Title: `${currentDate}_${currentShift}_${m.name.replace("Maintank ", "")}`,
+                Tanggal: currentDate,
+                Shift: currentShift,
+                NamaTangki: m.name,
+                Kapasitas: m.cap,
+                StockAwal: m.awal,
+                StockIn: m.in,
+                StockOut: m.out,
+                StockAkhir: m.akhir
+            }));
+            XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(mtRows), "Fuel_Maintank");
+
+            const fuRows = data.fuelUnits.map(u => ({
+                Title: `${currentDate}_${currentShift}_${u.id}`,
+                Tanggal: currentDate,
+                Shift: currentShift,
+                KodeUnit: u.id,
+                Kapasitas: u.cap,
+                StockAwal: u.awal,
+                StockIn: u.in,
+                StockOut: u.out,
+                StockAkhir: u.akhir,
+                Readiness: u.status
+            }));
+            XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(fuRows), "Fuel_Units");
+
+            const ogRows = data.oilGrease.map(o => ({
+                Title: `${currentDate}_${currentShift}_${o.loc}_${o.name}`,
+                Tanggal: currentDate,
+                Shift: currentShift,
+                Lokasi: o.loc,
+                JenisOli: o.name,
+                Kategori: o.cat,
+                Satuan: o.unit,
+                StockAwal: o.awal,
+                StockIn: o.in,
+                StockOut: o.out,
+                StockAkhir: o.akhir
+            }));
+            XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(ogRows), "Oil_Grease");
+
+            const ltRows = data.lubeTruck.map(lt => ({
+                Title: `${currentDate}_${currentShift}_${lt.id}`,
+                Tanggal: currentDate,
+                Shift: currentShift,
+                KodeUnit: lt.id,
+                AreaOperasi: lt.area,
+                Readiness: lt.status,
+                Catatan: lt.note
+            }));
+            XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(ltRows), "LubeTruck_Readiness");
+
+            XLSX.writeFile(wb, `FOG_Sync_${currentDate}_${currentShift.replace(" ", "")}.xlsx`);
+            showToast("File Excel laporan shift berhasil diunduh!");
+        }
+
+        // ==================== MASTER UNIT & ADMIN PIN LOGIC ====================
+        function openMasterAdminGate() {
+            document.getElementById("admin-pin-input").value = "";
+            document.getElementById("admin-pin-error").classList.add("hidden");
+            openModal("modal-admin-pin");
+            setTimeout(() => document.getElementById("admin-pin-input")?.focus(), 100);
+        }
+
+        function verifyAdminPin(e) {
+            e.preventDefault();
+            const savedAdminPin = localStorage.getItem(MASTER_PIN_KEY) || "2026";
+            const entered = document.getElementById("admin-pin-input").value.trim();
+            if (entered === savedAdminPin) {
+                closeModal("modal-admin-pin");
+                renderMasterAdminLists();
+                openModal("modal-master-admin");
+            } else {
+                document.getElementById("admin-pin-error").classList.remove("hidden");
+                document.getElementById("admin-pin-input").select();
+            }
+        }
+
+        function switchMasterTab(tab) {
+            ["fuel", "lt", "oil", "pin"].forEach(t => {
+                const btn = document.getElementById(`mtab-btn-${t}`);
+                const pane = document.getElementById(`master-pane-${t}`);
+                if (t === tab) {
+                    btn.className = "master-tab-btn px-4 py-2 text-xs font-bold rounded-t-lg border-t border-x border-slate-200 bg-white text-amber-600 -mb-px cursor-pointer whitespace-nowrap";
+                    pane.classList.remove("hidden");
+                } else {
+                    btn.className = "master-tab-btn px-4 py-2 text-xs font-semibold rounded-t-lg text-slate-500 hover:text-slate-700 cursor-pointer whitespace-nowrap";
+                    pane.classList.add("hidden");
+                }
+            });
+        }
+
+        function renderMasterAdminLists() {
+            if (masterUnits.maintanks[0]) {
+                document.getElementById("cfg-mt1-name").value = masterUnits.maintanks[0].name;
+                document.getElementById("cfg-mt1-cap").value = masterUnits.maintanks[0].cap;
+            }
+            if (masterUnits.maintanks[1]) {
+                document.getElementById("cfg-mt2-name").value = masterUnits.maintanks[1].name;
+                document.getElementById("cfg-mt2-cap").value = masterUnits.maintanks[1].cap;
+            }
+
+            document.getElementById("list-master-fuel-units").innerHTML = masterUnits.fuelUnits.map((u, idx) => `
+                <div class="flex items-center justify-between px-4 py-2.5 bg-white text-xs">
+                    <div>
+                        <span class="font-bold text-slate-800">${u.id}</span>
+                        <span class="text-slate-500 ml-2">(${u.type} • ${fmtNum(u.cap)} L)</span>
+                    </div>
+                    <button type="button" onclick="removeMasterFuelUnit(${idx})" class="text-rose-600 hover:text-rose-700 font-semibold cursor-pointer">Hapus</button>
+                </div>
+            `).join("");
+
+            document.getElementById("list-master-lt-units").innerHTML = masterUnits.lubeTrucks.map((lt, idx) => {
+                const selectedOils = locationOilConfig[lt.id] || [];
+                const checkboxes = masterOilCatalog.map(oil => {
+                    const checked = selectedOils.includes(oil.name) ? "checked" : "";
+                    return `
+                        <label class="inline-flex items-center gap-1.5 text-[11px] bg-white px-2.5 py-1 rounded-lg border border-slate-200 cursor-pointer">
+                            <input type="checkbox" ${checked} onchange="toggleLtOilCompartment('${lt.id}', '${oil.name}', this.checked)" class="rounded text-indigo-600">
+                            <span>${oil.name}</span>
+                        </label>
+                    `;
+                }).join("");
+
+                return `
+                    <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <span class="font-bold text-xs text-slate-900">${lt.id}</span>
+                                <span class="text-xs text-slate-500 ml-2">• ${lt.area}</span>
+                            </div>
+                            <button type="button" onclick="removeMasterLubeTruck(${idx})" class="text-rose-600 hover:text-rose-700 text-xs font-semibold cursor-pointer">Hapus LT</button>
+                        </div>
+                        <div class="text-[11px] font-semibold text-slate-600">Kompartemen Jenis Oil / Grease pada ${lt.id}:</div>
+                        <div class="flex flex-wrap gap-1.5">${checkboxes}</div>
+                    </div>
+                `;
+            }).join("");
+
+            document.getElementById("list-master-oil-items").innerHTML = masterOilCatalog.map((o, idx) => `
+                <div class="flex items-center justify-between px-4 py-2.5 bg-white text-xs">
+                    <div>
+                        <span class="font-bold text-slate-800">${o.name}</span>
+                        <span class="ml-2 px-2 py-0.5 rounded bg-slate-100 text-slate-600 font-semibold">${o.cat} (${o.unit})</span>
+                    </div>
+                    <button type="button" onclick="removeMasterOilItem(${idx})" class="text-rose-600 hover:text-rose-700 font-semibold cursor-pointer">Hapus</button>
+                </div>
+            `).join("");
+        }
+
+        function saveMaintankMaster() {
+            masterUnits.maintanks[0] = {
+                name: document.getElementById("cfg-mt1-name").value.trim() || "Maintank Kelanis",
+                cap: Number(document.getElementById("cfg-mt1-cap").value) || 500000
+            };
+            masterUnits.maintanks[1] = {
+                name: document.getElementById("cfg-mt2-name").value.trim() || "Maintank SERA",
+                cap: Number(document.getElementById("cfg-mt2-cap").value) || 250000
+            };
+            saveMasterDataToStorage();
+            renderDashboard();
+            showToast("Pengaturan Maintank diperbarui!");
+        }
+
+        function addMasterFuelUnit() {
+            const id = document.getElementById("new-fu-id").value.trim();
+            const type = document.getElementById("new-fu-type").value;
+            const cap = Number(document.getElementById("new-fu-cap").value) || 15000;
+            if (!id) return;
+            masterUnits.fuelUnits.push({ id, type, cap });
+            const active = getActiveData();
+            active.fuelUnits.push({ id, type, cap, awal: 0, in: 0, out: 0, akhir: 0, status: "Ready" });
+            document.getElementById("new-fu-id").value = "";
+            document.getElementById("new-fu-cap").value = "";
+            saveMasterDataToStorage();
+            saveDatasetsToStorage();
+            renderMasterAdminLists();
+            renderDashboard();
+            showToast(`Unit ${id} ditambahkan!`);
+        }
+
+        function removeMasterFuelUnit(idx) {
+            const removed = masterUnits.fuelUnits.splice(idx, 1)[0];
+            if (removed) {
+                const active = getActiveData();
+                active.fuelUnits = active.fuelUnits.filter(u => u.id !== removed.id);
+            }
+            saveMasterDataToStorage();
+            saveDatasetsToStorage();
+            renderMasterAdminLists();
+            renderDashboard();
+        }
+
+        function addMasterLubeTruck() {
+            const id = document.getElementById("new-lt-id").value.trim();
+            const area = document.getElementById("new-lt-area").value.trim() || "Area Tambang";
+            if (!id) return;
+            masterUnits.lubeTrucks.push({ id, area });
+            locationOilConfig[id] = ["Engine Oil SAE 15W-40", "Heavy Duty Grease EP-2"];
+            const active = getActiveData();
+            active.lubeTruck.push({ id, area, status: "Ready", note: "Unit Baru" });
+            document.getElementById("new-lt-id").value = "";
+            document.getElementById("new-lt-area").value = "";
+            saveMasterDataToStorage();
+            saveDatasetsToStorage();
+            renderMasterAdminLists();
+            renderDashboard();
+            showToast(`Lube Truck ${id} ditambahkan!`);
+        }
+
+        function removeMasterLubeTruck(idx) {
+            const removed = masterUnits.lubeTrucks.splice(idx, 1)[0];
+            if (removed) {
+                delete locationOilConfig[removed.id];
+                const active = getActiveData();
+                active.lubeTruck = active.lubeTruck.filter(l => l.id !== removed.id);
+            }
+            saveMasterDataToStorage();
+            saveDatasetsToStorage();
+            renderMasterAdminLists();
+            renderDashboard();
+        }
+
+        function toggleLtOilCompartment(ltId, oilName, isChecked) {
+            if (!locationOilConfig[ltId]) locationOilConfig[ltId] = [];
+            if (isChecked) {
+                if (!locationOilConfig[ltId].includes(oilName)) locationOilConfig[ltId].push(oilName);
+            } else {
+                locationOilConfig[ltId] = locationOilConfig[ltId].filter(n => n !== oilName);
+            }
+            saveMasterDataToStorage();
+            renderDashboard();
+        }
+
+        function addMasterOilItem() {
+            const name = document.getElementById("new-oil-name").value.trim();
+            const cat = document.getElementById("new-oil-cat").value;
+            const unit = cat === "Grease" ? "Kg" : "L";
+            if (!name) return;
+            masterOilCatalog.push({ name, cat, unit });
+            ["Gudang", "Lube Station"].forEach(loc => {
+                if (!locationOilConfig[loc]) locationOilConfig[loc] = [];
+                locationOilConfig[loc].push(name);
+            });
+            document.getElementById("new-oil-name").value = "";
+            saveMasterDataToStorage();
+            renderMasterAdminLists();
+            showToast(`Pelumas "${name}" ditambahkan!`);
+        }
+
+        function removeMasterOilItem(idx) {
+            const removed = masterOilCatalog.splice(idx, 1)[0];
+            if (removed) {
+                Object.keys(locationOilConfig).forEach(loc => {
+                    locationOilConfig[loc] = locationOilConfig[loc].filter(n => n !== removed.name);
+                });
+            }
+            saveMasterDataToStorage();
+            renderMasterAdminLists();
+            renderDashboard();
+        }
+
+        function updateAdminPin() {
+            const val = document.getElementById("new-admin-pin-val").value.trim();
+            if (val.length < 4) {
+                alert("PIN admin minimal 4 karakter/digit!");
+                return;
+            }
+            localStorage.setItem(MASTER_PIN_KEY, val);
+            document.getElementById("new-admin-pin-val").value = "";
+            showToast("PIN Khusus Admin berhasil diperbarui!");
+        }
+
+        // ==================== TOAST HELPER ====================
+        let toastTimeout = null;
+        function showToast(msg) {
+            const toast = document.getElementById("toast");
+            document.getElementById("toast-message").textContent = msg;
+            toast.classList.remove("hidden");
+            toast.classList.add("flex");
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.add("hidden");
+                toast.classList.remove("flex");
+            }, 3500);
+        }
+
+        // ==================== INITIAL BOOT ====================
+        initFirebaseIfConfigured();
+        checkSiteAccessGate();
+        renderDashboard();
+    </script>
+</body>
+</html>
