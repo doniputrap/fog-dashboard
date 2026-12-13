@@ -120,112 +120,131 @@
     </div>
 
     <!-- ==================== HEADER / TOP BAR ==================== -->
-    <header class="bg-navy-950 text-white border-b border-slate-800 sticky top-0 z-30 shadow-lg">
-        <div class="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 py-3.5">
-            <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
-                <!-- Brand & Title -->
-                <div class="flex items-center gap-3.5">
-                    <!-- Logo AlamTri geo Asli (File logo-alamtri.png / logo-alamtri.jpg di folder GitHub) -->
-                    <div class="shrink-0 flex items-center py-0.5">
-                        <img src="./logo-alamtri.png" alt="AlamTri geo" class="h-9 sm:h-10 w-auto object-contain"
-                            onerror="this.onerror=null; this.src='./logo-alamtri.jpg';">
-                    </div>
-                    <div class="hidden sm:block h-9 w-px bg-slate-800"></div>
-                    <div>
-                        <div class="flex flex-wrap items-center gap-2">
-                            <span class="text-[11px] font-bold uppercase tracking-widest px-2 py-0.5 rounded bg-amber-500/15 text-amber-400 border border-amber-500/30">
-                                PT Saptaindra Sejati • FOG Control
-                            </span>
-                            <span id="sync-status-badge" class="inline-flex items-center gap-1.5 text-[11px] font-medium text-emerald-400">
-                                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-                                Terhubung Cloud
-                            </span>
-                            <span id="logged-user-pill" class="hidden sm:inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-700">
-                                <i data-lucide="user-check" class="w-3 h-3 text-amber-400"></i>
-                                <span id="logged-user-label">User</span>
-                            </span>
+    <header class="bg-navy-950 text-white border-b border-slate-800 lg:sticky lg:top-0 z-30 shadow-lg">
+        <div class="max-w-[1600px] mx-auto px-3 sm:px-6 lg:px-8 py-2.5 sm:py-3.5">
+            <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2.5 lg:gap-4">
+                <!-- Brand & Title (Ringkas di Mobile) -->
+                <div class="flex items-center justify-between gap-2.5">
+                    <div class="flex items-center gap-2.5 sm:gap-3.5 min-w-0">
+                        <!-- Logo AlamTri geo Asli -->
+                        <div class="shrink-0 flex items-center">
+                            <img src="./logo-alamtri.png" alt="AlamTri geo" class="h-7 sm:h-9 lg:h-10 w-auto object-contain"
+                                onerror="this.onerror=null; this.src='./logo-alamtri.jpg';">
                         </div>
-                        <h1 class="text-lg sm:text-xl font-extrabold tracking-tight text-white mt-0.5">
-                            FOG Monitoring &amp; Inventory Dashboard
-                        </h1>
-                        <p class="text-xs text-slate-400 hidden sm:block">
-                            Pemantauan Stock Solar, Oli, Grease &amp; Kesiapan Armada (Fuel Truck, Skid &amp; Lube Truck)
-                        </p>
+                        <div class="hidden sm:block h-9 w-px bg-slate-800"></div>
+                        <div class="min-w-0">
+                            <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+                                <span class="hidden sm:inline-block text-[10px] sm:text-[11px] font-bold uppercase tracking-widest px-2 py-0.5 rounded bg-amber-500/15 text-amber-400 border border-amber-500/30">
+                                    PT Saptaindra Sejati • FOG Control
+                                </span>
+                                <span id="sync-status-badge" class="inline-flex items-center gap-1 text-[10px] sm:text-[11px] font-medium text-emerald-400">
+                                    <span class="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                                    <span class="truncate max-w-[110px] sm:max-w-none">Cloud Aktif</span>
+                                </span>
+                                <span id="logged-user-pill" class="hidden sm:inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-700">
+                                    <i data-lucide="user-check" class="w-3 h-3 text-amber-400"></i>
+                                    <span id="logged-user-label">User</span>
+                                </span>
+                            </div>
+                            <h1 class="text-sm sm:text-lg lg:text-xl font-extrabold tracking-tight text-white truncate mt-0.5">
+                                FOG Monitoring Dashboard
+                            </h1>
+                            <p class="text-xs text-slate-400 hidden lg:block">
+                                Pemantauan Stock Solar, Oli, Grease &amp; Kesiapan Armada (Fuel Truck, Skid &amp; Lube Truck)
+                            </p>
+                        </div>
                     </div>
+
+                    <!-- Tombol Keluar Cepat di Pojok Kanan Mobile -->
+                    <button onclick="logoutFirebaseUser()" title="Keluar / Ganti Akun"
+                        class="lg:hidden flex items-center gap-1 bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 font-semibold text-[11px] px-2.5 py-1.5 rounded-lg shrink-0 cursor-pointer">
+                        <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+                    </button>
                 </div>
 
-                <!-- Controls: Date, Shift & Action Buttons -->
-                <div class="flex flex-wrap items-center gap-2.5">
-                    <!-- Date Picker -->
-                    <div class="flex items-center bg-navy-800 border border-slate-700 rounded-xl px-3 py-1.5 text-xs">
-                        <i data-lucide="calendar" class="w-4 h-4 text-amber-400 mr-2"></i>
-                        <input type="date" id="filter-date" class="bg-transparent text-white font-semibold focus:outline-none cursor-pointer">
+                <!-- Controls: Baris 1 (Tanggal & Shift), Baris 2 (Aksi Utama Ringkas di Mobile) -->
+                <div class="flex flex-col sm:flex-row sm:flex-wrap lg:items-center gap-2">
+                    <!-- Grup Tanggal & Shift (1 baris penuh proporsional di HP) -->
+                    <div class="flex items-center justify-between sm:justify-start gap-1.5 sm:gap-2">
+                        <!-- Date Picker -->
+                        <div class="flex items-center bg-navy-800 border border-slate-700 rounded-lg sm:rounded-xl px-2 sm:px-3 py-1 sm:py-1.5 text-[11px] sm:text-xs shrink-0">
+                            <i data-lucide="calendar" class="w-3.5 h-3.5 sm:w-4 sm:h-4 text-amber-400 mr-1.5"></i>
+                            <input type="date" id="filter-date" class="bg-transparent text-white font-semibold focus:outline-none cursor-pointer w-[108px] sm:w-auto">
+                        </div>
+
+                        <!-- Shift Selector -->
+                        <div class="flex bg-navy-800 border border-slate-700 rounded-lg sm:rounded-xl p-0.5 sm:p-1 text-[11px] sm:text-xs font-semibold flex-1 sm:flex-initial justify-around">
+                            <button onclick="selectShift('All Shift')" id="btn-shift-all"
+                                class="shift-btn px-2 sm:px-3 py-1 sm:py-1.5 rounded-md sm:rounded-lg text-slate-300 hover:text-white transition cursor-pointer whitespace-nowrap">All</button>
+                            <button onclick="selectShift('Shift 1')" id="btn-shift-1"
+                                class="shift-btn px-2 sm:px-3 py-1 sm:py-1.5 rounded-md sm:rounded-lg bg-amber-500 text-navy-950 shadow-sm transition cursor-pointer whitespace-nowrap">Shift 1</button>
+                            <button onclick="selectShift('Shift 2')" id="btn-shift-2"
+                                class="shift-btn px-2 sm:px-3 py-1 sm:py-1.5 rounded-md sm:rounded-lg text-slate-300 hover:text-white transition cursor-pointer whitespace-nowrap">Shift 2</button>
+                        </div>
                     </div>
 
-                    <!-- Shift Selector (All Shift, Shift 1, Shift 2) -->
-                    <div class="flex bg-navy-800 border border-slate-700 rounded-xl p-1 text-xs font-semibold">
-                        <button onclick="selectShift('All Shift')" id="btn-shift-all"
-                            class="shift-btn px-2.5 sm:px-3 py-1.5 rounded-lg text-slate-300 hover:text-white transition cursor-pointer">All Shift</button>
-                        <button onclick="selectShift('Shift 1')" id="btn-shift-1"
-                            class="shift-btn px-2.5 sm:px-3 py-1.5 rounded-lg bg-amber-500 text-navy-950 shadow-sm transition cursor-pointer">Shift 1</button>
-                        <button onclick="selectShift('Shift 2')" id="btn-shift-2"
-                            class="shift-btn px-2.5 sm:px-3 py-1.5 rounded-lg text-slate-300 hover:text-white transition cursor-pointer">Shift 2</button>
+                    <!-- Grup Tombol Aksi (Horizontal Scroll / Grid Ringkas di HP) -->
+                    <div class="flex items-center gap-1.5 sm:gap-2 overflow-x-auto pb-0.5 sm:pb-0">
+                        <button onclick="openModal('modal-manual')"
+                            class="flex items-center gap-1.5 bg-amber-500 hover:bg-amber-400 text-navy-950 font-bold text-[11px] sm:text-xs px-3 py-1.5 sm:py-2 rounded-lg sm:rounded-xl shadow-md shadow-amber-500/20 transition whitespace-nowrap shrink-0 cursor-pointer">
+                            <i data-lucide="plus-circle" class="w-3.5 h-3.5 sm:w-4 sm:h-4"></i>
+                            <span>Input Data</span>
+                        </button>
+
+                        <button onclick="openMasterAdminDirect()" id="btn-master-unit"
+                            class="flex items-center gap-1.5 bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/40 font-semibold text-[11px] sm:text-xs px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-lg sm:rounded-xl transition whitespace-nowrap shrink-0 cursor-pointer">
+                            <span id="master-btn-icon-wrap" class="inline-flex items-center"><i data-lucide="sliders" class="w-3.5 h-3.5 sm:w-4 sm:h-4 text-amber-400"></i></span>
+                            <span>Master Unit</span>
+                        </button>
+
+                        <button onclick="openModal('modal-excel')"
+                            class="flex items-center gap-1 bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-[11px] sm:text-xs px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-lg sm:rounded-xl transition whitespace-nowrap shrink-0 cursor-pointer">
+                            <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5 sm:w-4 sm:h-4"></i>
+                            <span>Upload</span>
+                        </button>
+
+                        <button onclick="openModal('modal-export-excel')"
+                            class="flex items-center gap-1 bg-sky-600 hover:bg-sky-500 text-white font-semibold text-[11px] sm:text-xs px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-lg sm:rounded-xl transition whitespace-nowrap shrink-0 cursor-pointer">
+                            <i data-lucide="download-cloud" class="w-3.5 h-3.5 sm:w-4 sm:h-4"></i>
+                            <span>Download</span>
+                        </button>
+
+                        <button onclick="forceSyncToCloudNow()" id="btn-force-sync" title="Paksa Sinkronisasi Ulang ke Cloud Firebase"
+                            class="flex items-center gap-1 bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/40 font-semibold text-[11px] sm:text-xs px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-lg sm:rounded-xl transition whitespace-nowrap shrink-0 cursor-pointer">
+                            <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+                            <span>Sync</span>
+                        </button>
+
+                        <button onclick="logoutFirebaseUser()" id="btn-logout" title="Keluar / Ganti Akun"
+                            class="hidden lg:flex items-center gap-1.5 bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 font-semibold text-xs px-3 py-2 rounded-xl transition cursor-pointer">
+                            <i data-lucide="log-out" class="w-4 h-4"></i>
+                            <span>Keluar</span>
+                        </button>
                     </div>
-
-                    <!-- Action Buttons -->
-                    <button onclick="openModal('modal-manual')"
-                        class="flex items-center gap-1.5 bg-amber-500 hover:bg-amber-400 text-navy-950 font-bold text-xs px-3.5 py-2 rounded-xl shadow-md shadow-amber-500/20 transition cursor-pointer">
-                        <i data-lucide="plus-circle" class="w-4 h-4"></i>
-                        <span>Input Data</span>
-                    </button>
-
-                    <button onclick="openModal('modal-excel')"
-                        class="flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-xs px-3.5 py-2 rounded-xl shadow-md shadow-emerald-600/20 transition cursor-pointer">
-                        <i data-lucide="file-spreadsheet" class="w-4 h-4"></i>
-                        <span>Upload Excel</span>
-                    </button>
-
-                    <button onclick="openModal('modal-export-excel')"
-                        class="flex items-center gap-1.5 bg-sky-600 hover:bg-sky-500 text-white font-semibold text-xs px-3.5 py-2 rounded-xl shadow-md shadow-sky-600/20 transition cursor-pointer">
-                        <i data-lucide="download-cloud" class="w-4 h-4"></i>
-                        <span>Download Excel</span>
-                    </button>
-
-                    <button onclick="openMasterAdminDirect()" id="btn-master-unit"
-                        class="flex items-center gap-1.5 bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/40 font-semibold text-xs px-3.5 py-2 rounded-xl transition cursor-pointer">
-                        <span id="master-btn-icon-wrap" class="inline-flex items-center"><i data-lucide="sliders" class="w-4 h-4 text-amber-400"></i></span>
-                        <span>Master Unit</span>
-                    </button>
-
-                    <button onclick="logoutFirebaseUser()" id="btn-logout" title="Keluar / Ganti Akun"
-                        class="flex items-center gap-1.5 bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 font-semibold text-xs px-3 py-2 rounded-xl transition cursor-pointer">
-                        <i data-lucide="log-out" class="w-4 h-4"></i>
-                        <span class="hidden sm:inline">Keluar</span>
-                    </button>
                 </div>
             </div>
 
-            <!-- Navigation Category Tabs -->
-            <div class="flex items-center justify-between mt-4 pt-3 border-t border-slate-800/80 gap-2 overflow-x-auto">
-                <div class="flex items-center gap-1.5 bg-navy-900 p-1 rounded-xl border border-slate-800">
+            <!-- Navigation Category Tabs (Lebih Ramping di HP) -->
+            <div class="flex items-center justify-between mt-2.5 sm:mt-4 pt-2 sm:pt-3 border-t border-slate-800/80 gap-2 overflow-x-auto">
+                <div class="flex items-center gap-1 bg-navy-900 p-1 rounded-lg sm:rounded-xl border border-slate-800 w-full sm:w-auto justify-between sm:justify-start">
                     <button onclick="switchTab('summary')" id="tab-summary"
-                        class="nav-tab tab-active flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-bold transition whitespace-nowrap cursor-pointer">
-                        <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
+                        class="nav-tab tab-active flex-1 sm:flex-initial flex items-center justify-center gap-1.5 px-2.5 sm:px-4 py-1.5 sm:py-2 rounded-md sm:rounded-lg text-[11px] sm:text-xs font-bold transition whitespace-nowrap cursor-pointer">
+                        <i data-lucide="layout-dashboard" class="w-3.5 h-3.5 sm:w-4 sm:h-4"></i>
                         <span>Summary</span>
                     </button>
                     <button onclick="switchTab('fuel')" id="tab-fuel"
-                        class="nav-tab flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition whitespace-nowrap cursor-pointer">
-                        <i data-lucide="droplet" class="w-4 h-4"></i>
-                        <span>Fuel Monitoring</span>
+                        class="nav-tab flex-1 sm:flex-initial flex items-center justify-center gap-1.5 px-2.5 sm:px-4 py-1.5 sm:py-2 rounded-md sm:rounded-lg text-[11px] sm:text-xs font-semibold text-slate-400 hover:text-white transition whitespace-nowrap cursor-pointer">
+                        <i data-lucide="droplet" class="w-3.5 h-3.5 sm:w-4 sm:h-4"></i>
+                        <span>Fuel</span>
                     </button>
                     <button onclick="switchTab('oil')" id="tab-oil"
-                        class="nav-tab flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition whitespace-nowrap cursor-pointer">
-                        <i data-lucide="wrench" class="w-4 h-4"></i>
-                        <span>Oil, Grease &amp; Lube Truck</span>
+                        class="nav-tab flex-1 sm:flex-initial flex items-center justify-center gap-1.5 px-2.5 sm:px-4 py-1.5 sm:py-2 rounded-md sm:rounded-lg text-[11px] sm:text-xs font-semibold text-slate-400 hover:text-white transition whitespace-nowrap cursor-pointer">
+                        <i data-lucide="wrench" class="w-3.5 h-3.5 sm:w-4 sm:h-4"></i>
+                        <span>Oil &amp; Lube</span>
                     </button>
                 </div>
 
-                <div class="hidden md:flex items-center gap-4 text-xs text-slate-400">
+                <div class="hidden xl:flex items-center gap-4 text-xs text-slate-400">
                     <span id="last-updated-text">Tersinkronisasi otomatis ke Cloud, Google Sheets &amp; SharePoint SIS</span>
                 </div>
             </div>
@@ -995,6 +1014,37 @@
             }
         }
 
+        function toSafeArray(val, fallback) {
+            if (Array.isArray(val)) return val.filter(Boolean);
+            if (val && typeof val === "object") return Object.values(val).filter(Boolean);
+            return Array.isArray(fallback) ? fallback : [];
+        }
+
+        function normalizeShiftPayload(rawShift) {
+            if (!rawShift || typeof rawShift !== "object") return createTemplateShiftData();
+            return {
+                maintank: toSafeArray(rawShift.maintank, []),
+                fuelUnits: toSafeArray(rawShift.fuelUnits, []),
+                oilGrease: toSafeArray(rawShift.oilGrease, []),
+                lubeTruck: toSafeArray(rawShift.lubeTruck, [])
+            };
+        }
+
+        function normalizeAllDatasets(rawDatasets) {
+            if (!rawDatasets || typeof rawDatasets !== "object") return {};
+            const clean = {};
+            Object.keys(rawDatasets).forEach(tgl => {
+                const dayObj = rawDatasets[tgl];
+                if (dayObj && typeof dayObj === "object") {
+                    clean[tgl] = {
+                        "Shift 1": normalizeShiftPayload(dayObj["Shift 1"]),
+                        "Shift 2": normalizeShiftPayload(dayObj["Shift 2"])
+                    };
+                }
+            });
+            return clean;
+        }
+
         function attachRealtimeDatabaseListeners() {
             if (!firebaseDb || !firebaseCurrentUser) return;
             const badge = document.getElementById("sync-status-badge");
@@ -1005,16 +1055,20 @@
             // 1. Listen perubahan Master Units secara Real-Time
             firebaseDb.ref("fog_system/master").on("value", (snapshot) => {
                 const val = snapshot.val();
-                if (val) {
+                if (val && typeof val === "object") {
                     isApplyingRemoteUpdate = true;
+                    const normalizedLt = toSafeArray(val.lubeTrucks, defaultMasterUnits.lubeTrucks).map(lt => ({
+                        ...lt,
+                        oils: toSafeArray(lt.oils, [])
+                    }));
                     masterUnits = {
                         ...defaultMasterUnits,
                         ...val,
-                        maintanks: Array.isArray(val.maintanks) ? val.maintanks : defaultMasterUnits.maintanks,
-                        fuelUnits: Array.isArray(val.fuelUnits) ? val.fuelUnits : defaultMasterUnits.fuelUnits,
-                        oilCatalog: Array.isArray(val.oilCatalog) ? val.oilCatalog : defaultMasterUnits.oilCatalog,
-                        lubeTrucks: Array.isArray(val.lubeTrucks) ? val.lubeTrucks : defaultMasterUnits.lubeTrucks,
-                        adminUsernames: Array.isArray(val.adminUsernames) ? val.adminUsernames : DEFAULT_SUPER_ADMINS
+                        maintanks: toSafeArray(val.maintanks, defaultMasterUnits.maintanks),
+                        fuelUnits: toSafeArray(val.fuelUnits, defaultMasterUnits.fuelUnits),
+                        oilCatalog: toSafeArray(val.oilCatalog, defaultMasterUnits.oilCatalog),
+                        lubeTrucks: normalizedLt,
+                        adminUsernames: toSafeArray(val.adminUsernames, DEFAULT_SUPER_ADMINS)
                     };
                     localStorage.setItem(MASTER_STORAGE_KEY, JSON.stringify(masterUnits));
                     updateAdminRoleUI();
@@ -1029,15 +1083,36 @@
             // 2. Listen perubahan seluruh Datasets transaksi secara Real-Time
             firebaseDb.ref("fog_system/datasets").on("value", (snapshot) => {
                 const val = snapshot.val();
-                if (val) {
+                if (val && typeof val === "object") {
                     isApplyingRemoteUpdate = true;
-                    mockDatasets = val;
+                    mockDatasets = normalizeAllDatasets(val);
+                    syncMasterToAllDatasets();
                     localStorage.setItem(DATASET_STORAGE_KEY, JSON.stringify(mockDatasets));
                     renderDashboard();
                     isApplyingRemoteUpdate = false;
                 } else {
                     pushDatasetsToFirebase();
                 }
+            });
+        }
+
+        function forceSyncToCloudNow() {
+            const activeUser = firebaseCurrentUser || (firebaseAuth && firebaseAuth.currentUser);
+            if (!firebaseDb || !activeUser) {
+                showToast("Sesi Cloud belum terhubung. Silakan login ulang.");
+                lockSiteAccess();
+                return;
+            }
+            showToast("Menyinkronkan Master & Transaksi ke Cloud Firebase...");
+            syncMasterToAllDatasets();
+            pushMasterToFirebase((okMaster, errMaster) => {
+                pushDatasetsToFirebase((okDs, errDs) => {
+                    if (okMaster && okDs) {
+                        showToast("✓ Seluruh data Master & Transaksi 100% tersimpan di Cloud Firebase!");
+                    } else {
+                        showToast(`Gagal sinkron Cloud: ${errMaster || errDs}`);
+                    }
+                });
             });
         }
 
@@ -2377,10 +2452,6 @@
                     currentDate = e.target.value || TODAY_ISO;
                     renderDashboard();
                 });
-            }
-
-            if (localStorage.getItem(LOGGED_USER_KEY)) {
-                unlockSiteAccess();
             }
 
             initFirebaseConnection();
