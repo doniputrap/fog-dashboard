@@ -115,7 +115,7 @@
             </form>
 
             <div class="px-6 py-3 bg-slate-50 border-t border-slate-100 text-center text-[11px] text-slate-400">
-                Dilindungi Firebase Security Rules (<code>auth != null</code>) & Auto-Sync Google Sheets
+                Dilindungi Firebase Security Rules (<code>auth != null</code>) & Role-Based Admin Access
             </div>
         </div>
     </div>
@@ -137,6 +137,9 @@
                             <span id="firebase-auth-badge" class="hidden text-[11px] font-semibold px-2 py-0.5 rounded-full bg-teal-500/20 text-teal-300 border border-teal-500/30 items-center gap-1">
                                 <span class="w-1.5 h-1.5 rounded-full bg-teal-400 animate-pulse"></span>
                                 <span id="firebase-user-label">Cloud Sync Aktif</span>
+                            </span>
+                            <span id="user-role-badge" class="hidden text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-amber-500 text-navy-950">
+                                Admin
                             </span>
                         </div>
                         <h1 class="text-lg sm:text-xl font-bold tracking-tight text-white mt-0.5">
@@ -194,9 +197,10 @@
                             <span>Export Sync</span>
                         </button>
 
-                        <button type="button" onclick="openMasterAdminGate()"
-                            class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-navy-800 hover:bg-slate-800 border border-amber-500/40 text-amber-300 font-semibold text-xs sm:text-sm transition cursor-pointer shrink-0"
-                            title="Menu Admin: Kelola daftar unit aktual, pelumas, Firebase & PIN admin">
+                        <!-- TOMBOL MASTER UNIT: HANYA TAMPIL UNTUK AKUN ADMIN TERDAFTAR -->
+                        <button type="button" id="btn-master-unit" onclick="openMasterAdminDirect()"
+                            class="hidden items-center gap-1.5 px-3 py-2 rounded-xl bg-navy-800 hover:bg-slate-800 border border-amber-500/40 text-amber-300 font-semibold text-xs sm:text-sm transition cursor-pointer shrink-0"
+                            title="Menu Khusus Admin: Kelola daftar unit aktual, pelumas & daftar akun Admin">
                             <i data-lucide="shield-check" class="w-4 h-4 text-amber-400"></i>
                             <span>Master Unit</span>
                         </button>
@@ -204,7 +208,7 @@
                         <button type="button" onclick="lockSiteAccess()"
                             class="inline-flex items-center gap-1.5 px-2.5 py-2 rounded-xl bg-navy-800 hover:bg-rose-950/80 border border-slate-700 hover:border-rose-500/40 text-slate-300 hover:text-rose-300 font-medium text-xs transition cursor-pointer shrink-0"
                             title="Logout & Kunci Layar Website">
-                            <i data-lucide="lock" class="w-4 h-4"></i>
+                            <i data-lucide="log-out" class="w-4 h-4"></i>
                         </button>
                     </div>
                 </div>
@@ -233,7 +237,7 @@
                 </button>
             </div>
             <div class="hidden md:flex items-center gap-2 text-[11px] text-slate-400">
-                <span>Tersinkronisasi otomatis ke Cloud & Google Sheets Rekap 24 Jam</span>
+                <span>Tersinkronisasi otomatis ke Cloud, Google Sheets & SharePoint SIS</span>
             </div>
         </div>
     </div>
@@ -483,7 +487,7 @@
                         <div class="flex items-start gap-2.5">
                             <i data-lucide="info" class="w-4 h-4 text-blue-600 shrink-0 mt-0.5"></i>
                             <p>
-                                Daftar kode unit aktual, kapasitas tangki, jenis pelumas, kompartemen Lube Truck, konfigurasi Firebase & PIN Admin dikelola melalui menu <strong>Master Unit</strong>.
+                                Pengelolaan master kode unit, kapasitas tangki, jenis pelumas, dan kompartemen Lube Truck hanya dapat diubah oleh akun <strong>Admin</strong> terdaftar.
                             </p>
                         </div>
                     </div>
@@ -600,45 +604,7 @@
         </div>
     </div>
 
-    <!-- ==================== MODAL: PIN VERIFICATION FOR MASTER ADMIN ==================== -->
-    <div id="modal-admin-pin" class="fixed inset-0 z-50 hidden items-center justify-center p-4 modal-backdrop">
-        <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-sm overflow-hidden">
-            <div class="bg-navy-950 text-white px-6 py-4 flex items-center justify-between">
-                <div class="flex items-center gap-2.5">
-                    <div class="p-1.5 rounded-lg bg-amber-500/20 text-amber-400">
-                        <i data-lucide="lock" class="w-5 h-5"></i>
-                    </div>
-                    <div>
-                        <h3 class="text-base font-bold">Akses Khusus Admin</h3>
-                        <p class="text-xs text-slate-400">Masukkan PIN Admin Master Unit</p>
-                    </div>
-                </div>
-                <button type="button" onclick="closeModal('modal-admin-pin')" class="text-slate-400 hover:text-white cursor-pointer">
-                    <i data-lucide="x" class="w-5 h-5"></i>
-                </button>
-            </div>
-            <form onsubmit="verifyAdminPin(event)" class="p-6 space-y-4">
-                <div>
-                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">PIN Admin</label>
-                    <input type="password" id="admin-pin-input" required placeholder="Masukkan PIN (Default: 2026)"
-                        class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-bold tracking-widest text-center focus:outline-none focus:ring-2 focus:ring-amber-500">
-                    <p id="admin-pin-error" class="hidden text-xs text-rose-600 font-semibold mt-1.5 text-center">PIN salah! Silakan coba lagi.</p>
-                </div>
-                <div class="flex justify-end gap-2">
-                    <button type="button" onclick="closeModal('modal-admin-pin')"
-                        class="px-4 py-2 rounded-xl border border-slate-300 text-slate-600 text-xs font-semibold hover:bg-slate-50 cursor-pointer">
-                        Batal
-                    </button>
-                    <button type="submit"
-                        class="px-5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-navy-950 text-xs font-bold shadow-sm cursor-pointer">
-                        Buka Master Data
-                    </button>
-                </div>
-            </form>
-        </div>
-    </div>
-
-    <!-- ==================== MODAL: MASTER UNIT & PELUMAS (ADMIN) ==================== -->
+    <!-- ==================== MODAL: MASTER UNIT & PELUMAS (ADMIN ONLY) ==================== -->
     <div id="modal-master-admin" class="fixed inset-0 z-50 hidden items-center justify-center p-4 modal-backdrop">
         <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-3xl overflow-hidden">
             <div class="bg-navy-950 text-white px-6 py-4 flex items-center justify-between">
@@ -647,8 +613,8 @@
                         <i data-lucide="shield-check" class="w-5 h-5"></i>
                     </div>
                     <div>
-                        <h3 class="text-base font-bold">Kelola Master Unit, Pelumas & Keamanan</h3>
-                        <p class="text-xs text-slate-400">Pengaturan terpusat unit aktual Fuel, Lube Truck, Kompartemen, Firebase & PIN Admin</p>
+                        <h3 class="text-base font-bold">Kelola Master Unit, Pelumas & Hak Akses Admin</h3>
+                        <p class="text-xs text-slate-400">Terproteksi otomatis berdasarkan akun Admin yang sedang login</p>
                     </div>
                 </div>
                 <button type="button" onclick="closeModal('modal-master-admin')" class="text-slate-400 hover:text-white cursor-pointer">
@@ -670,9 +636,9 @@
                     class="master-tab-btn px-4 py-2 text-xs font-semibold rounded-t-lg text-slate-500 hover:text-slate-700 cursor-pointer whitespace-nowrap">
                     3. Master Jenis Oil & Grease
                 </button>
-                <button type="button" onclick="switchMasterTab('pin')" id="mtab-btn-pin"
+                <button type="button" onclick="switchMasterTab('admin')" id="mtab-btn-admin"
                     class="master-tab-btn px-4 py-2 text-xs font-semibold rounded-t-lg text-slate-500 hover:text-slate-700 cursor-pointer whitespace-nowrap">
-                    4. Keamanan PIN & Firebase
+                    4. Hak Akses Akun Admin
                 </button>
             </div>
 
@@ -754,26 +720,36 @@
                     <div id="list-master-oil-items" class="divide-y divide-slate-200 border border-slate-200 rounded-xl overflow-hidden"></div>
                 </div>
 
-                <!-- TAB 4: KEAMANAN ADMIN & FIREBASE -->
-                <div id="master-pane-pin" class="hidden space-y-4">
-                    <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3">
-                        <h4 class="text-xs font-bold uppercase tracking-wider text-slate-700">PIN Khusus Admin Master Unit</h4>
-                        <p class="text-[11px] text-slate-500">Digunakan khusus PIC Admin untuk mengubah master unit & katalog pelumas (Default: <strong>2026</strong>).</p>
+                <!-- TAB 4: HAK AKSES AKUN ADMIN (ROLE-BASED ACCESS CONTROL) -->
+                <div id="master-pane-admin" class="hidden space-y-4">
+                    <div class="bg-amber-50/70 p-4 rounded-xl border border-amber-200 space-y-3">
+                        <div class="flex items-start gap-2.5">
+                            <i data-lucide="user-check" class="w-5 h-5 text-amber-600 shrink-0 mt-0.5"></i>
+                            <div>
+                                <h4 class="text-xs font-bold uppercase tracking-wider text-amber-900">Daftar Username Khusus Admin Master Unit</h4>
+                                <p class="text-[11px] text-amber-800 mt-0.5">
+                                    Hanya akun Firebase yang terdaftar di bawah ini yang dapat melihat dan membuka tombol <strong>Master Unit</strong>. Akun operator biasa hanya bisa mengisi transaksi shift.
+                                </p>
+                            </div>
+                        </div>
+
                         <div class="flex flex-col sm:flex-row gap-2">
-                            <input type="password" id="new-admin-pin-val" placeholder="Masukkan PIN admin baru (min. 4 digit)" class="flex-1 rounded-lg border border-slate-300 px-3 py-2 text-xs font-semibold">
-                            <button type="button" onclick="updateAdminPin()"
+                            <input type="text" id="new-admin-username" placeholder="Masukkan username Firebase (mis: pengawas1)" class="flex-1 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-semibold">
+                            <button type="button" onclick="addAdminUsername()"
                                 class="px-4 py-2 rounded-lg bg-navy-900 text-white text-xs font-bold hover:bg-navy-800 cursor-pointer">
-                                Simpan PIN Admin
+                                + Tambah Admin
                             </button>
                         </div>
+
+                        <div id="list-admin-usernames" class="divide-y divide-slate-200 border border-slate-200 bg-white rounded-xl overflow-hidden"></div>
                     </div>
 
                     <div class="bg-teal-50/70 p-4 rounded-xl border border-teal-200 flex items-center justify-between">
                         <div class="flex items-center gap-2.5">
                             <i data-lucide="cloud-check" class="w-5 h-5 text-teal-600 shrink-0"></i>
                             <div>
-                                <h4 class="text-xs font-bold text-teal-900">Firebase Cloud Sync Terhubung Permanen</h4>
-                                <p class="text-[11px] text-teal-700">Proyek <code>fog-dahsboard-monitoring</code> sudah tertanam otomatis di sistem (Rules: <code>auth != null</code>).</p>
+                                <h4 class="text-xs font-bold text-teal-900">Sinkronisasi Cloud & SharePoint Aktif</h4>
+                                <p class="text-[11px] text-teal-700">Daftar Admin, Master Unit, dan Transaksi Shift tersinkronisasi otomatis ke seluruh perangkat tim.</p>
                             </div>
                         </div>
                         <span class="text-[10px] font-bold uppercase px-2.5 py-1 rounded-full bg-teal-600 text-white">Aktif</span>
@@ -782,7 +758,7 @@
             </div>
 
             <div class="bg-slate-50 px-6 py-3.5 border-t border-slate-200 flex justify-between items-center">
-                <span class="text-[11px] text-slate-500">Perubahan otomatis diterapkan ke form input & filter dashboard.</span>
+                <span class="text-[11px] text-slate-500">Perubahan otomatis tersimpan ke Firebase & diterapkan ke seluruh tim.</span>
                 <button type="button" onclick="closeModal('modal-master-admin')"
                     class="px-5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-navy-950 text-xs font-bold shadow-sm cursor-pointer">
                     Selesai & Terapkan
@@ -803,13 +779,15 @@
 
         // ==================== STORAGE KEYS & INITIAL STATE ====================
         const SITE_SESSION_KEY = "fog_site_unlocked_session_v1";
-        const FIREBASE_CFG_KEY = "fog_firebase_config_v1";
         const MASTER_UNITS_KEY = "fog_master_units_v2";
         const MASTER_OIL_KEY = "fog_master_oil_v2";
-        const MASTER_PIN_KEY = "fog_master_admin_pin_v1";
+        const ADMIN_USERS_KEY = "fog_admin_usernames_v1";
         const LT_CONFIG_STORAGE_KEY = "fog_lt_compartment_config_v2";
         const STORAGE_KEY = "fog_dashboard_datasets_v2";
         const USERNAME_DOMAIN_SUFFIX = "@fog.sera";
+
+        // Super Admin Utama (Selalu memiliki hak akses Master Unit agar tidak pernah terkunci)
+        const SUPER_ADMIN_USERNAMES = ["doni.putra"];
 
         // Konfigurasi Firebase Proyek FOG Dashboard Monitoring (Tertanam Permanen)
         const DEFAULT_FIREBASE_CONFIG = {
@@ -828,17 +806,44 @@
         let firebaseCurrentUser = null;
         let isApplyingRemoteSync = false;
 
+        let adminUsernames = JSON.parse(localStorage.getItem(ADMIN_USERS_KEY)) || [...SUPER_ADMIN_USERNAMES];
+
         function formatDisplayUsername(emailOrUser) {
             if (!emailOrUser) return "";
-            return emailOrUser.endsWith(USERNAME_DOMAIN_SUFFIX)
-                ? emailOrUser.slice(0, -USERNAME_DOMAIN_SUFFIX.length)
-                : emailOrUser;
+            const clean = String(emailOrUser).trim().toLowerCase();
+            return clean.endsWith(USERNAME_DOMAIN_SUFFIX)
+                ? clean.slice(0, -USERNAME_DOMAIN_SUFFIX.length)
+                : clean;
         }
 
         function normalizeUsernameToFirebaseEmail(rawInput) {
             const clean = String(rawInput || "").trim().toLowerCase().replace(/\s+/g, "");
             if (!clean) return "";
             return clean.includes("@") ? clean : `${clean}${USERNAME_DOMAIN_SUFFIX}`;
+        }
+
+        function isCurrentUserAdmin() {
+            if (!firebaseCurrentUser || !firebaseCurrentUser.email) return false;
+            const uname = formatDisplayUsername(firebaseCurrentUser.email);
+            return SUPER_ADMIN_USERNAMES.includes(uname) || adminUsernames.includes(uname);
+        }
+
+        function updateAdminUiVisibility() {
+            const btnMaster = document.getElementById("btn-master-unit");
+            const roleBadge = document.getElementById("user-role-badge");
+            if (!btnMaster || !roleBadge) return;
+
+            if (isCurrentUserAdmin()) {
+                btnMaster.classList.remove("hidden");
+                btnMaster.classList.add("inline-flex");
+                roleBadge.classList.remove("hidden");
+                roleBadge.classList.add("inline-block");
+            } else {
+                btnMaster.classList.add("hidden");
+                btnMaster.classList.remove("inline-flex");
+                roleBadge.classList.add("hidden");
+                roleBadge.classList.remove("inline-block");
+            }
         }
 
         // ==================== FIREBASE INITIALIZATION & REALTIME SYNC ====================
@@ -865,12 +870,14 @@
                             fbBadge.classList.add("inline-flex");
                         }
                         if (fbUserLabel) fbUserLabel.textContent = `User: ${formatDisplayUsername(user.email)}`;
+                        updateAdminUiVisibility();
                         attachFirebaseRealtimeListeners();
                     } else {
                         if (fbBadge) {
                             fbBadge.classList.add("hidden");
                             fbBadge.classList.remove("inline-flex");
                         }
+                        updateAdminUiVisibility();
                     }
                 });
                 return true;
@@ -903,9 +910,14 @@
                     if (val.masterUnits) masterUnits = val.masterUnits;
                     if (val.masterOilCatalog) masterOilCatalog = val.masterOilCatalog;
                     if (val.locationOilConfig) locationOilConfig = val.locationOilConfig;
+                    if (Array.isArray(val.adminUsernames)) {
+                        adminUsernames = Array.from(new Set([...SUPER_ADMIN_USERNAMES, ...val.adminUsernames]));
+                        localStorage.setItem(ADMIN_USERS_KEY, JSON.stringify(adminUsernames));
+                    }
                     localStorage.setItem(MASTER_UNITS_KEY, JSON.stringify(masterUnits));
                     localStorage.setItem(MASTER_OIL_KEY, JSON.stringify(masterOilCatalog));
                     localStorage.setItem(LT_CONFIG_STORAGE_KEY, JSON.stringify(locationOilConfig));
+                    updateAdminUiVisibility();
                     renderDashboard();
                     isApplyingRemoteSync = false;
                 }
@@ -931,7 +943,8 @@
                 await firebaseDb.ref("fog_system/master").set({
                     masterUnits,
                     masterOilCatalog,
-                    locationOilConfig
+                    locationOilConfig,
+                    adminUsernames
                 });
             } catch (err) {
                 console.warn("Firebase master push failed:", err.message);
@@ -988,7 +1001,7 @@
             document.getElementById("site-access-gate").classList.remove("hidden");
         }
 
-        // ==================== MASTER DATA & ADMIN PIN STATE ====================
+        // ==================== MASTER DATA STATE ====================
         const defaultMasterUnits = {
             maintanks: [
                 { name: "Maintank Kelanis", cap: 500000 },
@@ -1032,6 +1045,7 @@
             localStorage.setItem(MASTER_UNITS_KEY, JSON.stringify(masterUnits));
             localStorage.setItem(MASTER_OIL_KEY, JSON.stringify(masterOilCatalog));
             localStorage.setItem(LT_CONFIG_STORAGE_KEY, JSON.stringify(locationOilConfig));
+            localStorage.setItem(ADMIN_USERS_KEY, JSON.stringify(adminUsernames));
             pushMasterToFirebase();
         }
 
@@ -1772,30 +1786,18 @@
             showToast("File Excel laporan shift berhasil diunduh!");
         }
 
-        // ==================== MASTER UNIT & ADMIN PIN LOGIC ====================
-        function openMasterAdminGate() {
-            document.getElementById("admin-pin-input").value = "";
-            document.getElementById("admin-pin-error").classList.add("hidden");
-            openModal("modal-admin-pin");
-            setTimeout(() => document.getElementById("admin-pin-input")?.focus(), 100);
-        }
-
-        function verifyAdminPin(e) {
-            e.preventDefault();
-            const savedAdminPin = localStorage.getItem(MASTER_PIN_KEY) || "2026";
-            const entered = document.getElementById("admin-pin-input").value.trim();
-            if (entered === savedAdminPin) {
-                closeModal("modal-admin-pin");
-                renderMasterAdminLists();
-                openModal("modal-master-admin");
-            } else {
-                document.getElementById("admin-pin-error").classList.remove("hidden");
-                document.getElementById("admin-pin-input").select();
+        // ==================== MASTER UNIT & ROLE-BASED ADMIN LOGIC ====================
+        function openMasterAdminDirect() {
+            if (!isCurrentUserAdmin()) {
+                showToast("Akses ditolak: Menu Master Unit hanya untuk akun Admin terdaftar.");
+                return;
             }
+            renderMasterAdminLists();
+            openModal("modal-master-admin");
         }
 
         function switchMasterTab(tab) {
-            ["fuel", "lt", "oil", "pin"].forEach(t => {
+            ["fuel", "lt", "oil", "admin"].forEach(t => {
                 const btn = document.getElementById(`mtab-btn-${t}`);
                 const pane = document.getElementById(`master-pane-${t}`);
                 if (t === tab) {
@@ -1864,6 +1866,43 @@
                     <button type="button" onclick="removeMasterOilItem(${idx})" class="text-rose-600 hover:text-rose-700 font-semibold cursor-pointer">Hapus</button>
                 </div>
             `).join("");
+
+            const allAdmins = Array.from(new Set([...SUPER_ADMIN_USERNAMES, ...adminUsernames]));
+            document.getElementById("list-admin-usernames").innerHTML = allAdmins.map(uname => {
+                const isSuper = SUPER_ADMIN_USERNAMES.includes(uname);
+                return `
+                    <div class="flex items-center justify-between px-4 py-2.5 text-xs">
+                        <div class="flex items-center gap-2">
+                            <span class="font-bold text-slate-800">${uname}</span>
+                            <span class="text-[10px] text-slate-400">(${uname}${USERNAME_DOMAIN_SUFFIX})</span>
+                            ${isSuper ? '<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-bold text-[10px]">Super Admin</span>' : '<span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 font-semibold text-[10px]">Admin</span>'}
+                        </div>
+                        ${isSuper ? '<span class="text-[11px] text-slate-400 italic">Utama</span>' : `<button type="button" onclick="removeAdminUsername('${uname}')" class="text-rose-600 hover:text-rose-700 font-semibold cursor-pointer">Cabut Akses</button>`}
+                    </div>
+                `;
+            }).join("");
+        }
+
+        function addAdminUsername() {
+            const raw = document.getElementById("new-admin-username").value;
+            const uname = formatDisplayUsername(raw);
+            if (!uname) return;
+            if (!adminUsernames.includes(uname)) {
+                adminUsernames.push(uname);
+                saveMasterDataToStorage();
+            }
+            document.getElementById("new-admin-username").value = "";
+            renderMasterAdminLists();
+            showToast(`Akun "${uname}" ditambahkan sebagai Admin Master Unit!`);
+        }
+
+        function removeAdminUsername(uname) {
+            if (SUPER_ADMIN_USERNAMES.includes(uname)) return;
+            adminUsernames = adminUsernames.filter(u => u !== uname);
+            saveMasterDataToStorage();
+            renderMasterAdminLists();
+            updateAdminUiVisibility();
+            showToast(`Hak akses Admin untuk "${uname}" dicabut.`);
         }
 
         function saveMaintankMaster() {
@@ -1976,17 +2015,6 @@
             saveMasterDataToStorage();
             renderMasterAdminLists();
             renderDashboard();
-        }
-
-        function updateAdminPin() {
-            const val = document.getElementById("new-admin-pin-val").value.trim();
-            if (val.length < 4) {
-                alert("PIN admin minimal 4 karakter/digit!");
-                return;
-            }
-            localStorage.setItem(MASTER_PIN_KEY, val);
-            document.getElementById("new-admin-pin-val").value = "";
-            showToast("PIN Khusus Admin berhasil diperbarui!");
         }
 
         // ==================== TOAST HELPER ====================
