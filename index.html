@@ -201,7 +201,9 @@
                         <button type="button" id="btn-master-unit" onclick="openMasterAdminDirect()"
                             class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-navy-800 hover:bg-slate-800 border border-amber-500/40 text-amber-300 font-semibold text-xs sm:text-sm transition cursor-pointer shrink-0"
                             title="Menu Khusus Admin: Kelola daftar unit aktual, pelumas & daftar akun Admin">
-                            <i data-lucide="shield-check" id="icon-master-unit" class="w-4 h-4 text-amber-400"></i>
+                            <span id="icon-master-wrapper" class="inline-flex items-center">
+                                <i data-lucide="shield-check" class="w-4 h-4 text-amber-400"></i>
+                            </span>
                             <span>Master Unit</span>
                         </button>
 
@@ -775,7 +777,16 @@
 
     <!-- ==================== JAVASCRIPT APPLICATION LOGIC ==================== -->
     <script>
-        lucide.createIcons();
+        function safeCreateIcons() {
+            try {
+                if (window.lucide && typeof window.lucide.createIcons === "function") {
+                    window.lucide.createIcons();
+                }
+            } catch (e) {
+                console.warn("Lucide icon render skipped:", e);
+            }
+        }
+        safeCreateIcons();
 
         // ==================== STORAGE KEYS & INITIAL STATE ====================
         const SITE_SESSION_KEY = "fog_site_unlocked_session_v1";
@@ -807,7 +818,12 @@
         let firebaseCurrentUser = null;
         let isApplyingRemoteSync = false;
 
-        let adminUsernames = JSON.parse(localStorage.getItem(ADMIN_USERS_KEY)) || [...SUPER_ADMIN_USERNAMES];
+        let adminUsernames = [];
+        try {
+            adminUsernames = JSON.parse(localStorage.getItem(ADMIN_USERS_KEY)) || [...SUPER_ADMIN_USERNAMES];
+        } catch (e) {
+            adminUsernames = [...SUPER_ADMIN_USERNAMES];
+        }
 
         function formatDisplayUsername(emailOrUser) {
             if (!emailOrUser) return "";
@@ -823,39 +839,52 @@
             return clean.includes("@") ? clean : `${clean}${USERNAME_DOMAIN_SUFFIX}`;
         }
 
+        function getActiveUsername() {
+            if (firebaseCurrentUser && firebaseCurrentUser.email) {
+                return formatDisplayUsername(firebaseCurrentUser.email);
+            }
+            const stored = localStorage.getItem(LOGGED_USER_KEY) || sessionStorage.getItem(LOGGED_USER_KEY) || "";
+            return formatDisplayUsername(stored);
+        }
+
         function isCurrentUserAdmin() {
-            const activeEmailOrUser = (firebaseCurrentUser && firebaseCurrentUser.email)
-                ? firebaseCurrentUser.email
-                : (localStorage.getItem(LOGGED_USER_KEY) || sessionStorage.getItem(LOGGED_USER_KEY) || "");
-            if (!activeEmailOrUser) return false;
-            const uname = formatDisplayUsername(activeEmailOrUser);
+            const uname = getActiveUsername();
+            if (!uname) return false;
             return SUPER_ADMIN_USERNAMES.includes(uname) || adminUsernames.includes(uname);
         }
 
         function updateAdminUiVisibility() {
             const btnMaster = document.getElementById("btn-master-unit");
             const roleBadge = document.getElementById("user-role-badge");
-            const iconMaster = document.getElementById("icon-master-unit");
+            const iconWrapper = document.getElementById("icon-master-wrapper");
             if (!btnMaster || !roleBadge) return;
 
             if (isCurrentUserAdmin()) {
                 btnMaster.classList.remove("opacity-60", "border-slate-700", "text-slate-400");
                 btnMaster.classList.add("border-amber-500/40", "text-amber-300");
-                if (iconMaster) iconMaster.setAttribute("data-lucide", "shield-check");
+                if (iconWrapper) {
+                    iconWrapper.innerHTML = `<i data-lucide="shield-check" class="w-4 h-4 text-amber-400"></i>`;
+                }
                 roleBadge.classList.remove("hidden");
                 roleBadge.classList.add("inline-block");
             } else {
                 btnMaster.classList.remove("border-amber-500/40", "text-amber-300");
                 btnMaster.classList.add("opacity-60", "border-slate-700", "text-slate-400");
-                if (iconMaster) iconMaster.setAttribute("data-lucide", "lock");
+                if (iconWrapper) {
+                    iconWrapper.innerHTML = `<i data-lucide="lock" class="w-4 h-4 text-slate-400"></i>`;
+                }
                 roleBadge.classList.add("hidden");
                 roleBadge.classList.remove("inline-block");
             }
-            if (window.lucide) lucide.createIcons();
+            safeCreateIcons();
         }
 
         // ==================== FIREBASE INITIALIZATION & REALTIME SYNC ====================
         function initFirebaseIfConfigured() {
+            if (typeof window.firebase === "undefined") {
+                console.warn("Firebase SDK belum dimuat.");
+                return false;
+            }
             const cfg = DEFAULT_FIREBASE_CONFIG;
 
             try {
@@ -966,6 +995,12 @@
             const errEl = document.getElementById("fb-login-error");
             errEl.classList.add("hidden");
 
+            if (typeof window.firebase === "undefined") {
+                errEl.textContent = "Koneksi internet sedang lambat (Firebase SDK belum siap). Coba muat ulang halaman.";
+                errEl.classList.remove("hidden");
+                return;
+            }
+
             if (!firebase.apps.length) {
                 initFirebaseIfConfigured();
             }
@@ -1007,12 +1042,13 @@
         async function lockSiteAccess() {
             sessionStorage.removeItem(SITE_SESSION_KEY);
             localStorage.removeItem(LOGGED_USER_KEY);
-            if (firebase.apps.length && firebase.auth().currentUser) {
+            if (typeof window.firebase !== "undefined" && firebase.apps.length && firebase.auth().currentUser) {
                 try { await firebase.auth().signOut(); } catch (e) {}
             }
             document.getElementById("fb-login-password").value = "";
             document.getElementById("fb-login-error").classList.add("hidden");
             document.getElementById("site-access-gate").classList.remove("hidden");
+            updateAdminUiVisibility();
         }
 
         // ==================== MASTER DATA STATE ====================
@@ -1802,19 +1838,25 @@
 
         // ==================== MASTER UNIT & ROLE-BASED ADMIN LOGIC ====================
         function openMasterAdminDirect() {
-            if (!isCurrentUserAdmin()) {
-                const currentUname = localStorage.getItem(LOGGED_USER_KEY) || "Operator";
-                showToast(`Akses ditolak (${currentUname}): Menu Master Unit khusus akun Admin terdaftar.`);
-                return;
+            try {
+                if (!isCurrentUserAdmin()) {
+                    const currentUname = getActiveUsername() || "Belum Login";
+                    showToast(`Akses ditolak (${currentUname}): Menu Master Unit khusus akun Admin terdaftar (doni.putra).`);
+                    return;
+                }
+                renderMasterAdminLists();
+                openModal("modal-master-admin");
+            } catch (err) {
+                console.error("Error opening Master Unit:", err);
+                showToast("Kendala Master Unit: " + (err && err.message ? err.message : String(err)));
             }
-            renderMasterAdminLists();
-            openModal("modal-master-admin");
         }
 
         function switchMasterTab(tab) {
             ["fuel", "lt", "oil", "admin"].forEach(t => {
                 const btn = document.getElementById(`mtab-btn-${t}`);
                 const pane = document.getElementById(`master-pane-${t}`);
+                if (!btn || !pane) return;
                 if (t === tab) {
                     btn.className = "master-tab-btn px-4 py-2 text-xs font-bold rounded-t-lg border-t border-x border-slate-200 bg-white text-amber-600 -mb-px cursor-pointer whitespace-nowrap";
                     pane.classList.remove("hidden");
@@ -1823,79 +1865,110 @@
                     pane.classList.add("hidden");
                 }
             });
+            safeCreateIcons();
+        }
+
+        function escapeAttr(str) {
+            return String(str || "").replace(/&/g, "&amp;").replace(/'/g, "&#39;").replace(/"/g, "&quot;");
+        }
+
+        function handleLtCheckboxChange(cb) {
+            if (!cb) return;
+            const ltId = cb.getAttribute("data-lt-id") || "";
+            const oilName = cb.getAttribute("data-oil-name") || "";
+            toggleLtOilCompartment(ltId, oilName, cb.checked);
         }
 
         function renderMasterAdminLists() {
-            if (masterUnits.maintanks[0]) {
-                document.getElementById("cfg-mt1-name").value = masterUnits.maintanks[0].name;
-                document.getElementById("cfg-mt1-cap").value = masterUnits.maintanks[0].cap;
+            const mt1Name = document.getElementById("cfg-mt1-name");
+            const mt1Cap = document.getElementById("cfg-mt1-cap");
+            const mt2Name = document.getElementById("cfg-mt2-name");
+            const mt2Cap = document.getElementById("cfg-mt2-cap");
+
+            if (mt1Name && mt1Cap && masterUnits.maintanks && masterUnits.maintanks[0]) {
+                mt1Name.value = masterUnits.maintanks[0].name;
+                mt1Cap.value = masterUnits.maintanks[0].cap;
             }
-            if (masterUnits.maintanks[1]) {
-                document.getElementById("cfg-mt2-name").value = masterUnits.maintanks[1].name;
-                document.getElementById("cfg-mt2-cap").value = masterUnits.maintanks[1].cap;
+            if (mt2Name && mt2Cap && masterUnits.maintanks && masterUnits.maintanks[1]) {
+                mt2Name.value = masterUnits.maintanks[1].name;
+                mt2Cap.value = masterUnits.maintanks[1].cap;
             }
 
-            document.getElementById("list-master-fuel-units").innerHTML = masterUnits.fuelUnits.map((u, idx) => `
-                <div class="flex items-center justify-between px-4 py-2.5 bg-white text-xs">
-                    <div>
-                        <span class="font-bold text-slate-800">${u.id}</span>
-                        <span class="text-slate-500 ml-2">(${u.type} • ${fmtNum(u.cap)} L)</span>
+            const fuListEl = document.getElementById("list-master-fuel-units");
+            if (fuListEl) {
+                fuListEl.innerHTML = (masterUnits.fuelUnits || []).map((u, idx) => `
+                    <div class="flex items-center justify-between px-4 py-2.5 bg-white text-xs">
+                        <div>
+                            <span class="font-bold text-slate-800">${u.id}</span>
+                            <span class="text-slate-500 ml-2">(${u.type} • ${fmtNum(u.cap)} L)</span>
+                        </div>
+                        <button type="button" onclick="removeMasterFuelUnit(${idx})" class="text-rose-600 hover:text-rose-700 font-semibold cursor-pointer">Hapus</button>
                     </div>
-                    <button type="button" onclick="removeMasterFuelUnit(${idx})" class="text-rose-600 hover:text-rose-700 font-semibold cursor-pointer">Hapus</button>
-                </div>
-            `).join("");
+                `).join("");
+            }
 
-            document.getElementById("list-master-lt-units").innerHTML = masterUnits.lubeTrucks.map((lt, idx) => {
-                const selectedOils = locationOilConfig[lt.id] || [];
-                const checkboxes = masterOilCatalog.map(oil => {
-                    const checked = selectedOils.includes(oil.name) ? "checked" : "";
+            const ltListEl = document.getElementById("list-master-lt-units");
+            if (ltListEl) {
+                ltListEl.innerHTML = (masterUnits.lubeTrucks || []).map((lt, idx) => {
+                    const selectedOils = (locationOilConfig && locationOilConfig[lt.id]) ? locationOilConfig[lt.id] : [];
+                    const checkboxes = (masterOilCatalog || []).map(oil => {
+                        const checked = selectedOils.includes(oil.name) ? "checked" : "";
+                        return `
+                            <label class="inline-flex items-center gap-1.5 text-[11px] bg-white px-2.5 py-1 rounded-lg border border-slate-200 cursor-pointer">
+                                <input type="checkbox" ${checked} data-lt-id="${escapeAttr(lt.id)}" data-oil-name="${escapeAttr(oil.name)}" onchange="handleLtCheckboxChange(this)" class="rounded text-indigo-600">
+                                <span>${oil.name}</span>
+                            </label>
+                        `;
+                    }).join("");
+
                     return `
-                        <label class="inline-flex items-center gap-1.5 text-[11px] bg-white px-2.5 py-1 rounded-lg border border-slate-200 cursor-pointer">
-                            <input type="checkbox" ${checked} onchange="toggleLtOilCompartment('${lt.id}', '${oil.name}', this.checked)" class="rounded text-indigo-600">
-                            <span>${oil.name}</span>
-                        </label>
+                        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <span class="font-bold text-xs text-slate-900">${lt.id}</span>
+                                    <span class="text-xs text-slate-500 ml-2">• ${lt.area}</span>
+                                </div>
+                                <button type="button" onclick="removeMasterLubeTruck(${idx})" class="text-rose-600 hover:text-rose-700 text-xs font-semibold cursor-pointer">Hapus LT</button>
+                            </div>
+                            <div class="text-[11px] font-semibold text-slate-600">Kompartemen Jenis Oil / Grease pada ${lt.id}:</div>
+                            <div class="flex flex-wrap gap-1.5">${checkboxes}</div>
+                        </div>
                     `;
                 }).join("");
+            }
 
-                return `
-                    <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5">
-                        <div class="flex items-center justify-between">
-                            <div>
-                                <span class="font-bold text-xs text-slate-900">${lt.id}</span>
-                                <span class="text-xs text-slate-500 ml-2">• ${lt.area}</span>
+            const oilListEl = document.getElementById("list-master-oil-items");
+            if (oilListEl) {
+                oilListEl.innerHTML = (masterOilCatalog || []).map((o, idx) => `
+                    <div class="flex items-center justify-between px-4 py-2.5 bg-white text-xs">
+                        <div>
+                            <span class="font-bold text-slate-800">${o.name}</span>
+                            <span class="ml-2 px-2 py-0.5 rounded bg-slate-100 text-slate-600 font-semibold">${o.cat} (${o.unit})</span>
+                        </div>
+                        <button type="button" onclick="removeMasterOilItem(${idx})" class="text-rose-600 hover:text-rose-700 font-semibold cursor-pointer">Hapus</button>
+                    </div>
+                `).join("");
+            }
+
+            const adminListEl = document.getElementById("list-admin-usernames");
+            if (adminListEl) {
+                const allAdmins = Array.from(new Set([...SUPER_ADMIN_USERNAMES, ...(adminUsernames || [])]));
+                adminListEl.innerHTML = allAdmins.map(uname => {
+                    const isSuper = SUPER_ADMIN_USERNAMES.includes(uname);
+                    return `
+                        <div class="flex items-center justify-between px-4 py-2.5 text-xs">
+                            <div class="flex items-center gap-2">
+                                <span class="font-bold text-slate-800">${uname}</span>
+                                <span class="text-[10px] text-slate-400">(${uname}${USERNAME_DOMAIN_SUFFIX})</span>
+                                ${isSuper ? '<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-bold text-[10px]">Super Admin</span>' : '<span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 font-semibold text-[10px]">Admin</span>'}
                             </div>
-                            <button type="button" onclick="removeMasterLubeTruck(${idx})" class="text-rose-600 hover:text-rose-700 text-xs font-semibold cursor-pointer">Hapus LT</button>
+                            ${isSuper ? '<span class="text-[11px] text-slate-400 italic">Utama</span>' : `<button type="button" onclick="removeAdminUsername('${escapeAttr(uname)}')" class="text-rose-600 hover:text-rose-700 font-semibold cursor-pointer">Cabut Akses</button>`}
                         </div>
-                        <div class="text-[11px] font-semibold text-slate-600">Kompartemen Jenis Oil / Grease pada ${lt.id}:</div>
-                        <div class="flex flex-wrap gap-1.5">${checkboxes}</div>
-                    </div>
-                `;
-            }).join("");
+                    `;
+                }).join("");
+            }
 
-            document.getElementById("list-master-oil-items").innerHTML = masterOilCatalog.map((o, idx) => `
-                <div class="flex items-center justify-between px-4 py-2.5 bg-white text-xs">
-                    <div>
-                        <span class="font-bold text-slate-800">${o.name}</span>
-                        <span class="ml-2 px-2 py-0.5 rounded bg-slate-100 text-slate-600 font-semibold">${o.cat} (${o.unit})</span>
-                    </div>
-                    <button type="button" onclick="removeMasterOilItem(${idx})" class="text-rose-600 hover:text-rose-700 font-semibold cursor-pointer">Hapus</button>
-                </div>
-            `).join("");
-
-            const allAdmins = Array.from(new Set([...SUPER_ADMIN_USERNAMES, ...adminUsernames]));
-            document.getElementById("list-admin-usernames").innerHTML = allAdmins.map(uname => {
-                const isSuper = SUPER_ADMIN_USERNAMES.includes(uname);
-                return `
-                    <div class="flex items-center justify-between px-4 py-2.5 text-xs">
-                        <div class="flex items-center gap-2">
-                            <span class="font-bold text-slate-800">${uname}</span>
-                            <span class="text-[10px] text-slate-400">(${uname}${USERNAME_DOMAIN_SUFFIX})</span>
-                            ${isSuper ? '<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-bold text-[10px]">Super Admin</span>' : '<span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 font-semibold text-[10px]">Admin</span>'}
-                        </div>
-                        ${isSuper ? '<span class="text-[11px] text-slate-400 italic">Utama</span>' : `<button type="button" onclick="removeAdminUsername('${uname}')" class="text-rose-600 hover:text-rose-700 font-semibold cursor-pointer">Cabut Akses</button>`}
-                    </div>
-                `;
-            }).join("");
+            safeCreateIcons();
         }
 
         function addAdminUsername() {
@@ -2047,10 +2120,12 @@
         }
 
         // ==================== INITIAL BOOT ====================
-        initFirebaseIfConfigured();
-        checkSiteAccessGate();
-        updateAdminUiVisibility();
-        renderDashboard();
+        window.addEventListener("DOMContentLoaded", () => {
+            initFirebaseIfConfigured();
+            checkSiteAccessGate();
+            updateAdminUiVisibility();
+            renderDashboard();
+        });
     </script>
 </body>
 </html>
