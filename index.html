@@ -197,11 +197,11 @@
                             <span>Export Sync</span>
                         </button>
 
-                        <!-- TOMBOL MASTER UNIT: HANYA TAMPIL UNTUK AKUN ADMIN TERDAFTAR -->
+                        <!-- TOMBOL MASTER UNIT: TERPROTEKSI ROLE-BASED ACCESS CONTROL -->
                         <button type="button" id="btn-master-unit" onclick="openMasterAdminDirect()"
-                            class="hidden items-center gap-1.5 px-3 py-2 rounded-xl bg-navy-800 hover:bg-slate-800 border border-amber-500/40 text-amber-300 font-semibold text-xs sm:text-sm transition cursor-pointer shrink-0"
+                            class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-navy-800 hover:bg-slate-800 border border-amber-500/40 text-amber-300 font-semibold text-xs sm:text-sm transition cursor-pointer shrink-0"
                             title="Menu Khusus Admin: Kelola daftar unit aktual, pelumas & daftar akun Admin">
-                            <i data-lucide="shield-check" class="w-4 h-4 text-amber-400"></i>
+                            <i data-lucide="shield-check" id="icon-master-unit" class="w-4 h-4 text-amber-400"></i>
                             <span>Master Unit</span>
                         </button>
 
@@ -779,6 +779,7 @@
 
         // ==================== STORAGE KEYS & INITIAL STATE ====================
         const SITE_SESSION_KEY = "fog_site_unlocked_session_v1";
+        const LOGGED_USER_KEY = "fog_logged_in_username_v1";
         const MASTER_UNITS_KEY = "fog_master_units_v2";
         const MASTER_OIL_KEY = "fog_master_oil_v2";
         const ADMIN_USERS_KEY = "fog_admin_usernames_v1";
@@ -823,27 +824,34 @@
         }
 
         function isCurrentUserAdmin() {
-            if (!firebaseCurrentUser || !firebaseCurrentUser.email) return false;
-            const uname = formatDisplayUsername(firebaseCurrentUser.email);
+            const activeEmailOrUser = (firebaseCurrentUser && firebaseCurrentUser.email)
+                ? firebaseCurrentUser.email
+                : (localStorage.getItem(LOGGED_USER_KEY) || sessionStorage.getItem(LOGGED_USER_KEY) || "");
+            if (!activeEmailOrUser) return false;
+            const uname = formatDisplayUsername(activeEmailOrUser);
             return SUPER_ADMIN_USERNAMES.includes(uname) || adminUsernames.includes(uname);
         }
 
         function updateAdminUiVisibility() {
             const btnMaster = document.getElementById("btn-master-unit");
             const roleBadge = document.getElementById("user-role-badge");
+            const iconMaster = document.getElementById("icon-master-unit");
             if (!btnMaster || !roleBadge) return;
 
             if (isCurrentUserAdmin()) {
-                btnMaster.classList.remove("hidden");
-                btnMaster.classList.add("inline-flex");
+                btnMaster.classList.remove("opacity-60", "border-slate-700", "text-slate-400");
+                btnMaster.classList.add("border-amber-500/40", "text-amber-300");
+                if (iconMaster) iconMaster.setAttribute("data-lucide", "shield-check");
                 roleBadge.classList.remove("hidden");
                 roleBadge.classList.add("inline-block");
             } else {
-                btnMaster.classList.add("hidden");
-                btnMaster.classList.remove("inline-flex");
+                btnMaster.classList.remove("border-amber-500/40", "text-amber-300");
+                btnMaster.classList.add("opacity-60", "border-slate-700", "text-slate-400");
+                if (iconMaster) iconMaster.setAttribute("data-lucide", "lock");
                 roleBadge.classList.add("hidden");
                 roleBadge.classList.remove("inline-block");
             }
+            if (window.lucide) lucide.createIcons();
         }
 
         // ==================== FIREBASE INITIALIZATION & REALTIME SYNC ====================
@@ -863,13 +871,15 @@
                     const fbBadge = document.getElementById("firebase-auth-badge");
                     const fbUserLabel = document.getElementById("firebase-user-label");
                     if (user) {
+                        const cleanUname = formatDisplayUsername(user.email);
                         sessionStorage.setItem(SITE_SESSION_KEY, "true");
+                        localStorage.setItem(LOGGED_USER_KEY, cleanUname);
                         document.getElementById("site-access-gate").classList.add("hidden");
                         if (fbBadge) {
                             fbBadge.classList.remove("hidden");
                             fbBadge.classList.add("inline-flex");
                         }
-                        if (fbUserLabel) fbUserLabel.textContent = `User: ${formatDisplayUsername(user.email)}`;
+                        if (fbUserLabel) fbUserLabel.textContent = `User: ${cleanUname}`;
                         updateAdminUiVisibility();
                         attachFirebaseRealtimeListeners();
                     } else {
@@ -968,10 +978,13 @@
 
             try {
                 await firebase.auth().signInWithEmailAndPassword(authEmail, password);
+                const cleanUname = formatDisplayUsername(authEmail);
                 sessionStorage.setItem(SITE_SESSION_KEY, "true");
+                localStorage.setItem(LOGGED_USER_KEY, cleanUname);
                 document.getElementById("fb-login-password").value = "";
                 document.getElementById("site-access-gate").classList.add("hidden");
-                showToast(`Selamat datang, ${formatDisplayUsername(authEmail)}!`);
+                updateAdminUiVisibility();
+                showToast(`Selamat datang, ${cleanUname}!`);
             } catch (err) {
                 errEl.textContent = "Login gagal: Username atau password salah.";
                 errEl.classList.remove("hidden");
@@ -993,6 +1006,7 @@
 
         async function lockSiteAccess() {
             sessionStorage.removeItem(SITE_SESSION_KEY);
+            localStorage.removeItem(LOGGED_USER_KEY);
             if (firebase.apps.length && firebase.auth().currentUser) {
                 try { await firebase.auth().signOut(); } catch (e) {}
             }
@@ -1789,7 +1803,8 @@
         // ==================== MASTER UNIT & ROLE-BASED ADMIN LOGIC ====================
         function openMasterAdminDirect() {
             if (!isCurrentUserAdmin()) {
-                showToast("Akses ditolak: Menu Master Unit hanya untuk akun Admin terdaftar.");
+                const currentUname = localStorage.getItem(LOGGED_USER_KEY) || "Operator";
+                showToast(`Akses ditolak (${currentUname}): Menu Master Unit khusus akun Admin terdaftar.`);
                 return;
             }
             renderMasterAdminLists();
@@ -2034,6 +2049,7 @@
         // ==================== INITIAL BOOT ====================
         initFirebaseIfConfigured();
         checkSiteAccessGate();
+        updateAdminUiVisibility();
         renderDashboard();
     </script>
 </body>
