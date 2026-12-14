@@ -243,6 +243,22 @@
     <!-- ==================== MAIN CONTENT ==================== -->
     <main class="flex-1 max-w-[1600px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
 
+        <!-- BANNER INFORMASI UPDATE STOCK TERAKHIR (AUTO CARRY-OVER) -->
+        <div id="carry-over-banner" class="hidden bg-amber-50 border border-amber-300 rounded-2xl px-4 py-3 flex items-start sm:items-center justify-between gap-3 shadow-sm">
+            <div class="flex items-start sm:items-center gap-2.5">
+                <div class="w-8 h-8 rounded-xl bg-amber-500/20 text-amber-700 flex items-center justify-center shrink-0 mt-0.5 sm:mt-0">
+                    <i data-lucide="info" class="w-4 h-4"></i>
+                </div>
+                <div class="text-xs text-amber-950 leading-relaxed">
+                    <span class="font-extrabold uppercase tracking-wider text-amber-800 block sm:inline">Informasi:</span>
+                    <span id="carry-over-banner-text" class="font-medium"></span>
+                </div>
+            </div>
+            <button onclick="openModal('modal-manual')" class="shrink-0 px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-navy-950 font-bold text-[11px] transition cursor-pointer whitespace-nowrap">
+                + Input Shift Ini
+            </button>
+        </div>
+
         <!-- SECTION: SUMMARY KPI CARDS -->
         <section id="section-summary" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
             <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm hover:shadow-md transition">
@@ -840,9 +856,25 @@
             projectId: "fog-dahsboard-monitoring",
             storageBucket: "fog-dahsboard-monitoring.firebasestorage.app",
             messagingSenderId: "789167002291",
-            appId: "1:789167002291:web:12fc0be186f09f8969ee4f",
-            measurementId: "G-H2BWWEE65H"
+            appId: "1:789167002291:web:4410d7f161f1077ee1c52d"
         };
+
+        function getTodayLocalISO() {
+            const now = new Date();
+            const offsetMs = now.getTimezoneOffset() * 60000;
+            return new Date(now.getTime() - offsetMs).toISOString().split("T")[0];
+        }
+
+        let currentDate = getTodayLocalISO();
+        let currentShift = "Shift 1";
+        let currentOilLocFilter = "ALL";
+        let uploadedExcelWorkbook = null;
+
+        let firebaseApp = null;
+        let firebaseAuth = null;
+        let firebaseDb = null;
+        let firebaseCurrentUser = null;
+        let isApplyingRemoteUpdate = false;
 
         const defaultMasterUnits = {
             maintanks: [
@@ -853,46 +885,31 @@
                 { id: "FT-01", type: "Fuel Truck", cap: 20000 },
                 { id: "FT-02", type: "Fuel Truck", cap: 20000 },
                 { id: "FT-03", type: "Fuel Truck", cap: 16000 },
-                { id: "FT-04", type: "Fuel Truck", cap: 16000 },
-                { id: "FS-01", type: "Fuel Skid", cap: 50000 },
-                { id: "FS-02", type: "Fuel Skid", cap: 30000 }
+                { id: "FS-01", type: "Fuel Skid", cap: 50000 }
             ],
             oilCatalog: [
                 { name: "Engine Oil SAE 15W-40", cat: "Oil", unit: "L" },
                 { name: "Hydraulic Oil ISO VG 46", cat: "Oil", unit: "L" },
-                { name: "Transmission Oil TO-4 SAE 30", cat: "Oil", unit: "L" },
-                { name: "Grease EP-2 Lithium", cat: "Grease", unit: "Kg" }
+                { name: "Transmission Oil TO-4 30", cat: "Oil", unit: "L" },
+                { name: "Multi-Purpose Grease EP-2", cat: "Grease", unit: "Kg" }
             ],
             lubeTrucks: [
-                { id: "LT-01", area: "Pit Utara & Hauling", oils: ["Engine Oil SAE 15W-40", "Hydraulic Oil ISO VG 46", "Grease EP-2 Lithium"] },
-                { id: "LT-02", area: "Pit Tengah & Workshop", oils: ["Engine Oil SAE 15W-40", "Transmission Oil TO-4 SAE 30", "Grease EP-2 Lithium"] },
-                { id: "LT-03", area: "Disposal & Support", oils: ["Hydraulic Oil ISO VG 46", "Grease EP-2 Lithium"] }
+                { id: "LT-01", area: "Pit Utara", oils: ["Engine Oil SAE 15W-40", "Hydraulic Oil ISO VG 46", "Multi-Purpose Grease EP-2"] },
+                { id: "LT-02", area: "Pit Tengah", oils: ["Engine Oil SAE 15W-40", "Transmission Oil TO-4 30", "Multi-Purpose Grease EP-2"] },
+                { id: "LT-03", area: "Workshop & Disposal", oils: ["Engine Oil SAE 15W-40", "Hydraulic Oil ISO VG 46", "Multi-Purpose Grease EP-2"] }
             ],
             adminUsernames: ["doni.putra"]
         };
 
-        let masterUnits = loadMasterUnits();
-        let mockDatasets = loadDatasets();
-        let currentDate = getTodayLocalISO();
-        let currentShift = "Shift 1";
-        let currentOilLocFilter = "ALL";
-        let uploadedExcelWorkbook = null;
-
-        let firebaseDb = null;
-        let firebaseAuth = null;
-        let firebaseCurrentUser = null;
-        let isApplyingRemoteUpdate = false;
-
-        function getTodayLocalISO() {
-            const now = new Date();
-            const offset = now.getTimezoneOffset() * 60000;
-            return new Date(now.getTime() - offset).toISOString().split("T")[0];
-        }
-
         function toSafeArray(val, fallback) {
-            if (Array.isArray(val)) return val;
-            if (val && typeof val === "object") return Object.values(val);
-            return fallback ? JSON.parse(JSON.stringify(fallback)) : [];
+            if (Array.isArray(val)) return val.filter(item => item !== null && item !== undefined);
+            if (val && typeof val === "object") {
+                return Object.keys(val)
+                    .sort((a, b) => Number(a) - Number(b))
+                    .map(k => val[k])
+                    .filter(item => item !== null && item !== undefined);
+            }
+            return Array.isArray(fallback) ? JSON.parse(JSON.stringify(fallback)) : [];
         }
 
         function loadMasterUnits() {
@@ -921,12 +938,17 @@
             localStorage.setItem(MASTER_STORAGE_KEY, JSON.stringify(masterUnits));
         }
 
+        let masterUnits = loadMasterUnits();
+
         function buildEmptyShiftFromMaster() {
             const maintank = (masterUnits.maintanks || []).map(m => ({
                 name: m.name, cap: Number(m.cap) || 0, awal: 0, in: 0, out: 0, akhir: 0
             }));
             const fuelUnits = (masterUnits.fuelUnits || []).map(u => ({
                 id: u.id, type: u.type, cap: Number(u.cap) || 0, awal: 0, in: 0, out: 0, akhir: 0, status: "Ready"
+            }));
+            const lubeTruck = (masterUnits.lubeTrucks || []).map(lt => ({
+                id: lt.id, area: lt.area, status: "Ready", note: "Siap operasi lapangan"
             }));
             const oilGrease = [];
             (masterUnits.oilCatalog || []).forEach(o => {
@@ -938,19 +960,131 @@
                     oilGrease.push({ loc: lt.id, name: oilName, cat: catObj.cat, unit: catObj.unit, awal: 0, in: 0, out: 0, akhir: 0 });
                 });
             });
-            const lubeTruck = (masterUnits.lubeTrucks || []).map(lt => ({
-                id: lt.id, area: lt.area, status: "Ready", note: "Siap operasi lapangan"
-            }));
             return { maintank, fuelUnits, oilGrease, lubeTruck };
         }
 
         function normalizeShiftData(sData) {
-            const safe = sData && typeof sData === "object" ? sData : {};
+            const base = buildEmptyShiftFromMaster();
+            if (!sData || typeof sData !== "object") return base;
             return {
-                maintank: toSafeArray(safe.maintank, []),
-                fuelUnits: toSafeArray(safe.fuelUnits, []),
-                oilGrease: toSafeArray(safe.oilGrease, []),
-                lubeTruck: toSafeArray(safe.lubeTruck, [])
+                maintank: toSafeArray(sData.maintank, base.maintank),
+                fuelUnits: toSafeArray(sData.fuelUnits, base.fuelUnits),
+                oilGrease: toSafeArray(sData.oilGrease, base.oilGrease),
+                lubeTruck: toSafeArray(sData.lubeTruck, base.lubeTruck)
+            };
+        }
+
+        // ==================== AUTO CARRY-OVER (ESTAFET STOCK TERAKHIR PER KATEGORI) ====================
+        function fuelHasRecordedValues(sData) {
+            if (!sData || typeof sData !== "object") return false;
+            const hasMt = (sData.maintank || []).some(m => (Number(m.awal) || Number(m.in) || Number(m.out) || Number(m.akhir)) > 0);
+            const hasFu = (sData.fuelUnits || []).some(u => (Number(u.awal) || Number(u.in) || Number(u.out) || Number(u.akhir)) > 0);
+            return hasMt || hasFu;
+        }
+
+        function oilHasRecordedValues(sData) {
+            if (!sData || typeof sData !== "object") return false;
+            return (sData.oilGrease || []).some(o => (Number(o.awal) || Number(o.in) || Number(o.out) || Number(o.akhir)) > 0);
+        }
+
+        function shiftHasRecordedValues(sData) {
+            return fuelHasRecordedValues(sData) || oilHasRecordedValues(sData);
+        }
+
+        function findLatestPreviousCategoryShift(targetDate, targetShift, categoryCheckFn) {
+            const allDates = Object.keys(mockDatasets).sort().reverse();
+            for (const d of allDates) {
+                if (d > targetDate) continue;
+                const candidateShifts = (d === targetDate)
+                    ? (targetShift === "Shift 2" ? ["Shift 1"] : [])
+                    : ["Shift 2", "Shift 1"];
+
+                for (const sh of candidateShifts) {
+                    const sData = mockDatasets[d] && mockDatasets[d][sh];
+                    if (categoryCheckFn(sData)) {
+                        return { date: d, shift: sh, data: normalizeShiftData(sData) };
+                    }
+                }
+            }
+            return null;
+        }
+
+        function findLatestPreviousShiftWithData(targetDate, targetShift) {
+            return findLatestPreviousCategoryShift(targetDate, targetShift, shiftHasRecordedValues);
+        }
+
+        function getEffectiveShiftDataWithCarryOver(dateStr, shiftStr) {
+            ensureDateShiftExists(dateStr, shiftStr);
+            const rawShift = normalizeShiftData(mockDatasets[dateStr][shiftStr]);
+
+            const hasActualFuel = fuelHasRecordedValues(rawShift);
+            const hasActualOil = oilHasRecordedValues(rawShift);
+
+            let fuelCarriedFrom = null;
+            let oilCarriedFrom = null;
+
+            let finalMaintank = rawShift.maintank;
+            let finalFuelUnits = rawShift.fuelUnits;
+            let finalOilGrease = rawShift.oilGrease;
+            let finalLubeTruck = rawShift.lubeTruck;
+
+            // 1. Evaluasi Estafet Khusus Kategori Fuel (Maintank & Fuel Units)
+            if (!hasActualFuel) {
+                const prevFuel = findLatestPreviousCategoryShift(dateStr, shiftStr, fuelHasRecordedValues);
+                if (prevFuel) {
+                    fuelCarriedFrom = `${prevFuel.date} (${prevFuel.shift})`;
+                    const pFuelData = prevFuel.data;
+                    finalMaintank = (rawShift.maintank || []).map((m, idx) => {
+                        const pm = (pFuelData.maintank || []).find(x => x.name === m.name) || (pFuelData.maintank || [])[idx];
+                        const lastClosing = pm ? (Number(pm.akhir) || 0) : 0;
+                        return { ...m, awal: lastClosing, in: 0, out: 0, akhir: lastClosing };
+                    });
+                    finalFuelUnits = (rawShift.fuelUnits || []).map((u, idx) => {
+                        const pu = (pFuelData.fuelUnits || []).find(x => x.id === u.id) || (pFuelData.fuelUnits || [])[idx];
+                        const lastClosing = pu ? (Number(pu.akhir) || 0) : 0;
+                        return {
+                            ...u,
+                            awal: lastClosing,
+                            in: 0,
+                            out: 0,
+                            akhir: lastClosing,
+                            status: (pu && pu.status) ? pu.status : (u.status || "Ready")
+                        };
+                    });
+                }
+            }
+
+            // 2. Evaluasi Estafet Khusus Kategori Oil & Grease + Lube Truck
+            if (!hasActualOil) {
+                const prevOil = findLatestPreviousCategoryShift(dateStr, shiftStr, oilHasRecordedValues);
+                if (prevOil) {
+                    oilCarriedFrom = `${prevOil.date} (${prevOil.shift})`;
+                    const pOilData = prevOil.data;
+                    finalOilGrease = (rawShift.oilGrease || []).map((o, idx) => {
+                        const po = (pOilData.oilGrease || []).find(x => x.loc === o.loc && x.name === o.name) || (pOilData.oilGrease || [])[idx];
+                        const lastClosing = po ? (Number(po.akhir) || 0) : 0;
+                        return { ...o, awal: lastClosing, in: 0, out: 0, akhir: lastClosing };
+                    });
+                    finalLubeTruck = (rawShift.lubeTruck || []).map((lt, idx) => {
+                        const plt = (pOilData.lubeTruck || []).find(x => x.id === lt.id) || (pOilData.lubeTruck || [])[idx];
+                        return {
+                            ...lt,
+                            status: (plt && plt.status) ? plt.status : (lt.status || "Ready"),
+                            note: (plt && plt.note) ? plt.note : (lt.note || "Siap operasi lapangan")
+                        };
+                    });
+                }
+            }
+
+            return {
+                data: {
+                    maintank: finalMaintank,
+                    fuelUnits: finalFuelUnits,
+                    oilGrease: finalOilGrease,
+                    lubeTruck: finalLubeTruck
+                },
+                fuelCarriedFrom,
+                oilCarriedFrom
             };
         }
 
@@ -1002,11 +1136,9 @@
             }
         }
 
-        // ==================== HAK AKSES ADMIN & LOGIN FIREBASE ====================
+        let mockDatasets = loadDatasets();
+
         function getCurrentUsername() {
-            if (firebaseCurrentUser && firebaseCurrentUser.email) {
-                return firebaseCurrentUser.email.split("@")[0].toLowerCase().trim();
-            }
             const saved = localStorage.getItem(LOGGED_USER_KEY);
             return saved ? saved.toLowerCase().trim() : "";
         }
@@ -1327,52 +1459,53 @@
         function getViewDataForDateAndShift(dateStr, shiftStr) {
             ensureDateShiftExists(dateStr, "Shift 1");
             if (shiftStr !== "All Shift") {
-                return mockDatasets[dateStr][shiftStr];
+                return getEffectiveShiftDataWithCarryOver(dateStr, shiftStr);
             }
 
-            const s1 = normalizeShiftData(mockDatasets[dateStr]["Shift 1"]);
-            const s2 = normalizeShiftData(mockDatasets[dateStr]["Shift 2"]);
+            const eff1 = getEffectiveShiftDataWithCarryOver(dateStr, "Shift 1");
+            const s1 = eff1.data;
+            const rawS2 = normalizeShiftData(mockDatasets[dateStr]["Shift 2"]);
+            const hasActualFuelS2 = fuelHasRecordedValues(rawS2);
+            const hasActualOilS2 = oilHasRecordedValues(rawS2);
+            const s2 = rawS2;
 
             const maintank = (s1.maintank || []).map((m1, idx) => {
                 const m2 = (s2.maintank || [])[idx] || m1;
-                const hasS2 = (Number(m2.awal) || Number(m2.in) || Number(m2.out) || Number(m2.akhir)) > 0;
                 return {
                     name: m1.name,
                     cap: m1.cap,
                     awal: Number(m1.awal) || 0,
-                    in: (Number(m1.in) || 0) + (Number(m2.in) || 0),
-                    out: (Number(m1.out) || 0) + (Number(m2.out) || 0),
-                    akhir: hasS2 ? (Number(m2.akhir) || 0) : (Number(m1.akhir) || 0)
+                    in: (Number(m1.in) || 0) + (hasActualFuelS2 ? (Number(m2.in) || 0) : 0),
+                    out: (Number(m1.out) || 0) + (hasActualFuelS2 ? (Number(m2.out) || 0) : 0),
+                    akhir: hasActualFuelS2 ? (Number(m2.akhir) || 0) : (Number(m1.akhir) || 0)
                 };
             });
 
             const fuelUnits = (s1.fuelUnits || []).map((u1, idx) => {
                 const u2 = (s2.fuelUnits || []).find(x => x.id === u1.id) || (s2.fuelUnits || [])[idx] || u1;
-                const hasS2 = (Number(u2.awal) || Number(u2.in) || Number(u2.out) || Number(u2.akhir)) > 0;
                 return {
                     id: u1.id,
                     type: u1.type,
                     cap: u1.cap,
                     awal: Number(u1.awal) || 0,
-                    in: (Number(u1.in) || 0) + (Number(u2.in) || 0),
-                    out: (Number(u1.out) || 0) + (Number(u2.out) || 0),
-                    akhir: hasS2 ? (Number(u2.akhir) || 0) : (Number(u1.akhir) || 0),
-                    status: hasS2 ? (u2.status || u1.status) : (u1.status || "Ready")
+                    in: (Number(u1.in) || 0) + (hasActualFuelS2 ? (Number(u2.in) || 0) : 0),
+                    out: (Number(u1.out) || 0) + (hasActualFuelS2 ? (Number(u2.out) || 0) : 0),
+                    akhir: hasActualFuelS2 ? (Number(u2.akhir) || 0) : (Number(u1.akhir) || 0),
+                    status: hasActualFuelS2 ? (u2.status || u1.status) : (u1.status || "Ready")
                 };
             });
 
             const oilGrease = (s1.oilGrease || []).map((o1, idx) => {
                 const o2 = (s2.oilGrease || []).find(x => x.loc === o1.loc && x.name === o1.name) || (s2.oilGrease || [])[idx] || o1;
-                const hasS2 = (Number(o2.awal) || Number(o2.in) || Number(o2.out) || Number(o2.akhir)) > 0;
                 return {
                     loc: o1.loc,
                     name: o1.name,
                     cat: o1.cat,
                     unit: o1.unit,
                     awal: Number(o1.awal) || 0,
-                    in: (Number(o1.in) || 0) + (Number(o2.in) || 0),
-                    out: (Number(o1.out) || 0) + (Number(o2.out) || 0),
-                    akhir: hasS2 ? (Number(o2.akhir) || 0) : (Number(o1.akhir) || 0)
+                    in: (Number(o1.in) || 0) + (hasActualOilS2 ? (Number(o2.in) || 0) : 0),
+                    out: (Number(o1.out) || 0) + (hasActualOilS2 ? (Number(o2.out) || 0) : 0),
+                    akhir: hasActualOilS2 ? (Number(o2.akhir) || 0) : (Number(o1.akhir) || 0)
                 };
             });
 
@@ -1381,12 +1514,18 @@
                 return {
                     id: lt1.id,
                     area: lt1.area,
-                    status: lt2.status || lt1.status || "Ready",
-                    note: `S1: ${lt1.status} (${lt1.note || "-"}) | S2: ${lt2.status} (${lt2.note || "-"})`
+                    status: hasActualOilS2 ? (lt2.status || lt1.status || "Ready") : (lt1.status || "Ready"),
+                    note: hasActualOilS2
+                        ? `S1: ${lt1.status} (${lt1.note || "-"}) | S2: ${lt2.status} (${lt2.note || "-"})`
+                        : (lt1.note || "Siap operasi lapangan")
                 };
             });
 
-            return { maintank, fuelUnits, oilGrease, lubeTruck };
+            return {
+                data: { maintank, fuelUnits, oilGrease, lubeTruck },
+                fuelCarriedFrom: eff1.fuelCarriedFrom,
+                oilCarriedFrom: eff1.oilCarriedFrom
+            };
         }
 
         // ==================== RENDERING DASHBOARD ====================
@@ -1405,24 +1544,54 @@
         }
 
         function renderDashboard() {
-            const data = getViewDataForDateAndShift(currentDate, currentShift);
+            const viewResult = getViewDataForDateAndShift(currentDate, currentShift);
+            const data = viewResult.data;
+            const fuelCarriedFrom = viewResult.fuelCarriedFrom;
+            const oilCarriedFrom = viewResult.oilCarriedFrom;
 
+            // Tampilkan / sembunyikan banner catatan update stock terakhir secara terpisah (Fuel vs Oil & Grease)
+            const carryBanner = document.getElementById("carry-over-banner");
+            const carryBannerText = document.getElementById("carry-over-banner-text");
+            if (carryBanner && carryBannerText) {
+                const notes = [];
+                if (fuelCarriedFrom && oilCarriedFrom && fuelCarriedFrom === oilCarriedFrom) {
+                    notes.push(`<strong>Fuel &amp; Oil/Grease</strong> belum diinput untuk <strong>${currentDate} (${currentShift})</strong> — menampilkan sisa akhir dari <strong>${fuelCarriedFrom}</strong>.`);
+                } else {
+                    if (fuelCarriedFrom) {
+                        notes.push(`<strong>Fuel (Solar)</strong> belum diinput untuk <strong>${currentDate} (${currentShift})</strong> — menampilkan sisa akhir dari <strong>${fuelCarriedFrom}</strong>.`);
+                    }
+                    if (oilCarriedFrom) {
+                        notes.push(`<strong>Oil &amp; Grease</strong> belum diinput untuk <strong>${currentDate} (${currentShift})</strong> — menampilkan sisa akhir dari <strong>${oilCarriedFrom}</strong>.`);
+                    }
+                }
+
+                if (notes.length > 0) {
+                    carryBannerText.innerHTML = notes.join(" &nbsp;|&nbsp; ");
+                    carryBanner.classList.remove("hidden");
+                } else {
+                    carryBanner.classList.add("hidden");
+                }
+            }
+
+            const fuelBadgeLabel = fuelCarriedFrom ? `${currentShift} • Terakhir: ${fuelCarriedFrom}` : `${currentShift} • Terupdate`;
+            const oilBadgeLabel = oilCarriedFrom ? `${currentShift} • Terakhir: ${oilCarriedFrom}` : `${currentShift} • Terupdate`;
             const mBadge = document.getElementById("maintank-shift-badge");
             const oBadge = document.getElementById("oil-shift-badge");
             const lBadge = document.getElementById("lt-shift-badge");
-            if (mBadge) mBadge.textContent = currentShift;
-            if (oBadge) oBadge.textContent = currentShift;
-            if (lBadge) lBadge.textContent = currentShift;
+            if (mBadge) mBadge.textContent = fuelBadgeLabel;
+            if (oBadge) oBadge.textContent = oilBadgeLabel;
+            if (lBadge) lBadge.textContent = oilBadgeLabel;
 
-            // KPI 1: Solar
-            const maintankSum = (data.maintank || []).reduce((acc, m) => acc + (Number(m.akhir) || 0), 0);
-            const unitFuelSum = (data.fuelUnits || []).reduce((acc, u) => acc + (Number(u.akhir) || 0), 0);
-            document.getElementById("kpi-total-solar").textContent = `${formatNumber(maintankSum + unitFuelSum)} L`;
-            document.getElementById("kpi-solar-breakdown").textContent = `Maintank: ${formatNumber(maintankSum)} L • Unit: ${formatNumber(unitFuelSum)} L`;
+            // KPI 1: Total Stock Solar (Maintank + Fuel Units)
+            const mtSolarSum = (data.maintank || []).reduce((acc, m) => acc + (Number(m.akhir) || 0), 0);
+            const fuSolarSum = (data.fuelUnits || []).reduce((acc, u) => acc + (Number(u.akhir) || 0), 0);
+            const totalSolarSum = mtSolarSum + fuSolarSum;
+            document.getElementById("kpi-total-solar").textContent = `${formatNumber(totalSolarSum)} L`;
+            document.getElementById("kpi-solar-breakdown").textContent = `Maintank: ${formatNumber(mtSolarSum)} L • Unit: ${formatNumber(fuSolarSum)} L`;
 
-            // KPI 2: Oil & Grease
-            const oilSum = (data.oilGrease || []).filter(x => x.cat === "Oil").reduce((acc, x) => acc + (Number(x.akhir) || 0), 0);
-            const greaseSum = (data.oilGrease || []).filter(x => x.cat === "Grease").reduce((acc, x) => acc + (Number(x.akhir) || 0), 0);
+            // KPI 2: Total Stock Oil (L) & Grease (Kg)
+            const oilSum = (data.oilGrease || []).filter(o => o.cat !== "Grease").reduce((acc, o) => acc + (Number(o.akhir) || 0), 0);
+            const greaseSum = (data.oilGrease || []).filter(o => o.cat === "Grease").reduce((acc, o) => acc + (Number(o.akhir) || 0), 0);
             document.getElementById("kpi-total-oil").textContent = `${formatNumber(oilSum)} L`;
             document.getElementById("kpi-total-grease").textContent = `/ ${formatNumber(greaseSum)} Kg`;
 
@@ -1703,40 +1872,48 @@
             const targetDate = document.getElementById("input-manual-date").value || currentDate;
             const targetShift = document.getElementById("input-manual-shift").value || "Shift 1";
             ensureDateShiftExists(targetDate, targetShift);
-            const sData = mockDatasets[targetDate][targetShift];
+            const rawShift = normalizeShiftData(mockDatasets[targetDate][targetShift]);
+            const prevFuelObj = findLatestPreviousCategoryShift(targetDate, targetShift, fuelHasRecordedValues);
+            const prevOilObj = findLatestPreviousCategoryShift(targetDate, targetShift, oilHasRecordedValues);
+            const prevFuelData = prevFuelObj ? prevFuelObj.data : null;
+            const prevOilData = prevOilObj ? prevOilObj.data : null;
+
             const cat = document.getElementById("input-category").value;
             const targetVal = document.getElementById("input-item-target").value;
 
             if (cat === "maintank") {
-                const item = (sData.maintank || []).find(m => m.name === targetVal);
+                const item = (rawShift.maintank || []).find(m => m.name === targetVal);
+                const prevItem = prevFuelData ? (prevFuelData.maintank || []).find(m => m.name === targetVal) : null;
                 document.getElementById("unit-badge-1").textContent = "(L)";
-                if (item) {
-                    document.getElementById("input-awal").value = item.awal || 0;
-                    document.getElementById("input-in").value = item.in || 0;
-                    document.getElementById("input-out").value = item.out || 0;
-                }
+                const hasActual = item && (Number(item.awal) || Number(item.in) || Number(item.out) || Number(item.akhir)) > 0;
+                document.getElementById("input-awal").value = hasActual ? (item.awal || 0) : (prevItem ? (prevItem.akhir || 0) : 0);
+                document.getElementById("input-in").value = hasActual ? (item.in || 0) : 0;
+                document.getElementById("input-out").value = hasActual ? (item.out || 0) : 0;
             } else if (cat === "fuelUnit") {
-                const item = (sData.fuelUnits || []).find(u => u.id === targetVal);
+                const item = (rawShift.fuelUnits || []).find(u => u.id === targetVal);
+                const prevItem = prevFuelData ? (prevFuelData.fuelUnits || []).find(u => u.id === targetVal) : null;
                 document.getElementById("unit-badge-1").textContent = "(L)";
-                if (item) {
-                    document.getElementById("input-awal").value = item.awal || 0;
-                    document.getElementById("input-in").value = item.in || 0;
-                    document.getElementById("input-out").value = item.out || 0;
-                    document.getElementById("input-readiness").value = item.status || "Ready";
-                }
+                const hasActual = item && (Number(item.awal) || Number(item.in) || Number(item.out) || Number(item.akhir)) > 0;
+                document.getElementById("input-awal").value = hasActual ? (item.awal || 0) : (prevItem ? (prevItem.akhir || 0) : 0);
+                document.getElementById("input-in").value = hasActual ? (item.in || 0) : 0;
+                document.getElementById("input-out").value = hasActual ? (item.out || 0) : 0;
+                document.getElementById("input-readiness").value = hasActual ? (item.status || "Ready") : (prevItem ? (prevItem.status || "Ready") : "Ready");
             } else if (cat === "oilGrease") {
                 const oilName = document.getElementById("input-oil-type").value;
                 const catObj = (masterUnits.oilCatalog || []).find(x => x.name === oilName) || { unit: "L" };
                 document.getElementById("unit-badge-1").textContent = `(${catObj.unit})`;
-                const item = (sData.oilGrease || []).find(o => o.loc === targetVal && o.name === oilName);
-                document.getElementById("input-awal").value = item ? (item.awal || 0) : 0;
-                document.getElementById("input-in").value = item ? (item.in || 0) : 0;
-                document.getElementById("input-out").value = item ? (item.out || 0) : 0;
+                const item = (rawShift.oilGrease || []).find(o => o.loc === targetVal && o.name === oilName);
+                const prevItem = prevOilData ? (prevOilData.oilGrease || []).find(o => o.loc === targetVal && o.name === oilName) : null;
+                const hasActual = item && (Number(item.awal) || Number(item.in) || Number(item.out) || Number(item.akhir)) > 0;
+                document.getElementById("input-awal").value = hasActual ? (item.awal || 0) : (prevItem ? (prevItem.akhir || 0) : 0);
+                document.getElementById("input-in").value = hasActual ? (item.in || 0) : 0;
+                document.getElementById("input-out").value = hasActual ? (item.out || 0) : 0;
             } else if (cat === "lubeTruck") {
-                const item = (sData.lubeTruck || []).find(lt => lt.id === targetVal);
+                const item = (rawShift.lubeTruck || []).find(lt => lt.id === targetVal);
+                const prevItem = prevOilData ? (prevOilData.lubeTruck || []).find(lt => lt.id === targetVal) : null;
                 if (item) {
-                    document.getElementById("input-readiness").value = item.status || "Ready";
-                    document.getElementById("input-lt-note").value = item.note || "";
+                    document.getElementById("input-readiness").value = item.status || (prevItem ? prevItem.status : "Ready");
+                    document.getElementById("input-lt-note").value = item.note || (prevItem ? prevItem.note : "");
                 }
             }
             calcPreviewAkhir();
@@ -2130,7 +2307,7 @@
         // ==================== IMPORT & EXPORT EXCEL (CUSTOM TANGGAL & SHIFT) ====================
         function downloadExcelTemplate() {
             if (typeof XLSX === "undefined") { showToast("Library Excel sedang dimuat..."); return; }
-            const data = getViewDataForDateAndShift(currentDate, currentShift === "All Shift" ? "Shift 1" : currentShift);
+            const data = getViewDataForDateAndShift(currentDate, currentShift === "All Shift" ? "Shift 1" : currentShift).data;
             const wb = XLSX.utils.book_new();
             XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(data.maintank), "Fuel_Maintank");
             XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(data.fuelUnits), "Fuel_Units");
