@@ -39,7 +39,6 @@
         }
     </script>
     <style>
-        /* Custom scrollbar */
         ::-webkit-scrollbar { width: 6px; height: 6px; }
         ::-webkit-scrollbar-track { background: #f1f5f9; }
         ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
@@ -60,7 +59,6 @@
     <!-- ==================== OVERLAY LOGIN AKUN TIM (FIREBASE AUTH) ==================== -->
     <div id="site-lock-overlay" class="fixed inset-0 z-[100] bg-navy-950 flex items-center justify-center p-4">
         <div class="bg-navy-900 border border-slate-800 rounded-3xl max-w-md w-full p-7 shadow-2xl">
-            <!-- Brand Header: Menggunakan File Gambar Asli logo-alamtri.png -->
             <div class="flex items-center justify-between gap-3 pb-4 mb-5 border-b border-slate-800/80">
                 <img src="./logo-alamtri.png" alt="AlamTri geo" class="h-10 w-auto object-contain shrink-0"
                     onerror="this.onerror=null; this.src='./logo-alamtri.jpg';">
@@ -84,14 +82,11 @@
                 Masukkan <strong>Username &amp; Password</strong> akun operasional Anda untuk mengakses pemantauan dan menginput laporan FOG.
             </p>
 
-            <!-- Form Login Username & Password -->
             <form onsubmit="submitFirebaseLogin(event)" class="space-y-3.5">
                 <div>
                     <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">Username / ID Operator</label>
-                    <div class="relative">
-                        <input type="text" id="auth-username" required autocomplete="username" placeholder="Contoh: doni.putra atau operator1"
-                            class="w-full rounded-xl bg-navy-950 border border-slate-700 px-3.5 py-2.5 text-sm font-semibold text-white placeholder-slate-500 focus:outline-none focus:border-amber-500">
-                    </div>
+                    <input type="text" id="auth-username" required autocomplete="username" placeholder="Contoh: doni.putra atau operator1"
+                        class="w-full rounded-xl bg-navy-950 border border-slate-700 px-3.5 py-2.5 text-sm font-semibold text-white placeholder-slate-500 focus:outline-none focus:border-amber-500">
                 </div>
 
                 <div>
@@ -114,7 +109,7 @@
                     <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
                     <span>Cloud Firebase Terhubung</span>
                 </span>
-                <span class="font-mono text-slate-500">v2.3 • RBAC Active</span>
+                <span class="font-mono text-slate-500">v2.5 • Full Sync</span>
             </div>
         </div>
     </div>
@@ -123,10 +118,9 @@
     <header class="bg-navy-950 text-white border-b border-slate-800 lg:sticky lg:top-0 z-30 shadow-lg">
         <div class="max-w-[1600px] mx-auto px-3 sm:px-6 lg:px-8 py-2.5 sm:py-3.5">
             <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2.5 lg:gap-4">
-                <!-- Brand & Title (Ringkas di Mobile) -->
+                <!-- Brand & Title -->
                 <div class="flex items-center justify-between gap-2.5">
                     <div class="flex items-center gap-2.5 sm:gap-3.5 min-w-0">
-                        <!-- Logo AlamTri geo Asli -->
                         <div class="shrink-0 flex items-center">
                             <img src="./logo-alamtri.png" alt="AlamTri geo" class="h-7 sm:h-9 lg:h-10 w-auto object-contain"
                                 onerror="this.onerror=null; this.src='./logo-alamtri.jpg';">
@@ -139,7 +133,7 @@
                                 </span>
                                 <span id="sync-status-badge" class="inline-flex items-center gap-1 text-[10px] sm:text-[11px] font-medium text-emerald-400">
                                     <span class="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-                                    <span class="truncate max-w-[110px] sm:max-w-none">Cloud Aktif</span>
+                                    <span class="truncate max-w-[150px] sm:max-w-none">Cloud Aktif</span>
                                 </span>
                                 <span id="logged-user-pill" class="hidden sm:inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-700">
                                     <i data-lucide="user-check" class="w-3 h-3 text-amber-400"></i>
@@ -155,24 +149,20 @@
                         </div>
                     </div>
 
-                    <!-- Tombol Keluar Cepat di Pojok Kanan Mobile -->
                     <button onclick="logoutFirebaseUser()" title="Keluar / Ganti Akun"
                         class="lg:hidden flex items-center gap-1 bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 font-semibold text-[11px] px-2.5 py-1.5 rounded-lg shrink-0 cursor-pointer">
                         <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
                     </button>
                 </div>
 
-                <!-- Controls: Baris 1 (Tanggal & Shift), Baris 2 (Aksi Utama Ringkas di Mobile) -->
+                <!-- Controls -->
                 <div class="flex flex-col sm:flex-row sm:flex-wrap lg:items-center gap-2">
-                    <!-- Grup Tanggal & Shift (1 baris penuh proporsional di HP) -->
                     <div class="flex items-center justify-between sm:justify-start gap-1.5 sm:gap-2">
-                        <!-- Date Picker -->
                         <div class="flex items-center bg-navy-800 border border-slate-700 rounded-lg sm:rounded-xl px-2 sm:px-3 py-1 sm:py-1.5 text-[11px] sm:text-xs shrink-0">
                             <i data-lucide="calendar" class="w-3.5 h-3.5 sm:w-4 sm:h-4 text-amber-400 mr-1.5"></i>
                             <input type="date" id="filter-date" class="bg-transparent text-white font-semibold focus:outline-none cursor-pointer w-[108px] sm:w-auto">
                         </div>
 
-                        <!-- Shift Selector -->
                         <div class="flex bg-navy-800 border border-slate-700 rounded-lg sm:rounded-xl p-0.5 sm:p-1 text-[11px] sm:text-xs font-semibold flex-1 sm:flex-initial justify-around">
                             <button onclick="selectShift('All Shift')" id="btn-shift-all"
                                 class="shift-btn px-2 sm:px-3 py-1 sm:py-1.5 rounded-md sm:rounded-lg text-slate-300 hover:text-white transition cursor-pointer whitespace-nowrap">All</button>
@@ -183,7 +173,6 @@
                         </div>
                     </div>
 
-                    <!-- Grup Tombol Aksi (Horizontal Scroll / Grid Ringkas di HP) -->
                     <div class="flex items-center gap-1.5 sm:gap-2 overflow-x-auto pb-0.5 sm:pb-0">
                         <button onclick="openModal('modal-manual')"
                             class="flex items-center gap-1.5 bg-amber-500 hover:bg-amber-400 text-navy-950 font-bold text-[11px] sm:text-xs px-3 py-1.5 sm:py-2 rounded-lg sm:rounded-xl shadow-md shadow-amber-500/20 transition whitespace-nowrap shrink-0 cursor-pointer">
@@ -224,7 +213,7 @@
                 </div>
             </div>
 
-            <!-- Navigation Category Tabs (Lebih Ramping di HP) -->
+            <!-- Navigation Category Tabs -->
             <div class="flex items-center justify-between mt-2.5 sm:mt-4 pt-2 sm:pt-3 border-t border-slate-800/80 gap-2 overflow-x-auto">
                 <div class="flex items-center gap-1 bg-navy-900 p-1 rounded-lg sm:rounded-xl border border-slate-800 w-full sm:w-auto justify-between sm:justify-start">
                     <button onclick="switchTab('summary')" id="tab-summary"
@@ -256,7 +245,6 @@
 
         <!-- SECTION: SUMMARY KPI CARDS -->
         <section id="section-summary" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-            <!-- KPI 1: Total Stock Solar -->
             <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm hover:shadow-md transition">
                 <div class="flex items-start justify-between">
                     <div>
@@ -273,7 +261,6 @@
                 </div>
             </div>
 
-            <!-- KPI 2: Total Stock Oil & Grease -->
             <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm hover:shadow-md transition">
                 <div class="flex items-start justify-between">
                     <div>
@@ -293,7 +280,6 @@
                 </div>
             </div>
 
-            <!-- KPI 3: Readiness Fuel Truck & Skid -->
             <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm hover:shadow-md transition">
                 <div class="flex items-start justify-between">
                     <div>
@@ -313,7 +299,6 @@
                 </div>
             </div>
 
-            <!-- KPI 4: Readiness Lube Truck -->
             <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm hover:shadow-md transition">
                 <div class="flex items-start justify-between">
                     <div>
@@ -334,7 +319,7 @@
             </div>
         </section>
 
-        <!-- SECTION: FUEL MONITORING (MAINTANK + FT & SKID) -->
+        <!-- SECTION: FUEL MONITORING -->
         <section id="section-fuel" class="space-y-4">
             <div class="flex items-center justify-between">
                 <div class="flex items-center gap-2">
@@ -348,7 +333,6 @@
             </div>
 
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
-                <!-- Card Maintank Kelanis & SERA (5 kolom) -->
                 <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5 flex flex-col justify-between">
                     <div>
                         <div class="flex items-center justify-between mb-4">
@@ -366,7 +350,6 @@
                     </div>
                 </div>
 
-                <!-- Tabel Stock & Readiness FT / Fuel Skid (7 kolom) -->
                 <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden flex flex-col">
                     <div class="px-5 py-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2">
                         <div>
@@ -410,7 +393,6 @@
             </div>
 
             <div class="grid grid-cols-1 xl:grid-cols-3 gap-5">
-                <!-- Tabel Stock Oil & Grease (2 kolom) -->
                 <div class="xl:col-span-2 bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden flex flex-col">
                     <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
                         <div>
@@ -437,7 +419,6 @@
                     </div>
                 </div>
 
-                <!-- Card Readiness Lube Truck (1 kolom) -->
                 <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden flex flex-col">
                     <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
                         <div>
@@ -493,10 +474,8 @@
             </div>
 
             <form onsubmit="submitManualInput(event)" class="p-6 space-y-4 max-h-[82vh] overflow-y-auto">
-                <!-- Banner Umpan Balik Langsung di Dalam Modal -->
                 <div id="manual-modal-feedback" class="hidden rounded-xl px-4 py-2.5 text-xs font-bold border"></div>
 
-                <!-- Pemilih Tanggal & Shift di Setiap Inputan (Antisipasi Inputan Telat/Susulan) -->
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-slate-50 p-3.5 rounded-xl border border-slate-200">
                     <div>
                         <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-600 mb-1">Tanggal Laporan</label>
@@ -531,7 +510,6 @@
                     </select>
                 </div>
 
-                <!-- Sub-pilihan Jenis Oli/Grease (hanya muncul jika kategori = oilGrease) -->
                 <div id="field-oil-type" class="hidden">
                     <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Jenis Oli / Grease</label>
                     <select id="input-oil-type" onchange="prefillManualCurrentValues()"
@@ -539,7 +517,6 @@
                     </select>
                 </div>
 
-                <!-- Numeric Stock Fields -->
                 <div id="field-stock-numbers" class="grid grid-cols-3 gap-3">
                     <div>
                         <label class="block text-xs font-bold text-slate-600 mb-1">Stock Awal <span id="unit-badge-1" class="text-slate-400">(L)</span></label>
@@ -563,7 +540,6 @@
                     <span id="preview-akhir-val" class="font-mono font-extrabold text-sm text-navy-900">0 L</span>
                 </div>
 
-                <!-- Readiness Field -->
                 <div id="field-readiness" class="hidden space-y-3">
                     <div>
                         <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Status Readiness Unit</label>
@@ -633,7 +609,7 @@
         </div>
     </div>
 
-    <!-- ==================== MODAL: DOWNLOAD EXCEL CUSTOM (PILIH TANGGAL & SHIFT) ==================== -->
+    <!-- ==================== MODAL: DOWNLOAD EXCEL CUSTOM ==================== -->
     <div id="modal-export-excel" class="fixed inset-0 z-50 hidden items-center justify-center bg-navy-950/70 backdrop-blur-sm p-4">
         <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl border border-slate-200 overflow-hidden">
             <div class="bg-navy-900 px-6 py-4 flex items-center justify-between">
@@ -704,7 +680,6 @@
                 <button onclick="closeModal('modal-master-admin')" class="text-slate-400 hover:text-white cursor-pointer"><i data-lucide="x" class="w-5 h-5"></i></button>
             </div>
 
-            <!-- Sub-Tabs Master Admin -->
             <div class="bg-slate-100 px-6 pt-3 border-b border-slate-200 flex gap-2 overflow-x-auto shrink-0">
                 <button onclick="switchMasterTab('m-fuel')" id="mtab-m-fuel"
                     class="master-subtab px-4 py-2 text-xs font-bold rounded-t-xl bg-white text-navy-900 border-t border-x border-slate-200 whitespace-nowrap cursor-pointer">
@@ -724,9 +699,7 @@
                 </button>
             </div>
 
-            <!-- Body Master Admin -->
             <div class="p-6 overflow-y-auto flex-1 space-y-5">
-                <!-- Banner Umpan Balik Langsung di Dalam Modal Master -->
                 <div id="master-modal-feedback" class="hidden rounded-xl px-4 py-2.5 text-xs font-bold border"></div>
 
                 <!-- TAB 1: MASTER FUEL -->
@@ -853,7 +826,7 @@
 
     <!-- ==================== JAVASCRIPT LOGIC ==================== -->
     <script>
-        // ==================== KONFIGURASI KEAMANAN & FIREBASE ====================
+        // ==================== KONFIGURASI & DEFAULT MASTER ====================
         const DEFAULT_SUPER_ADMINS = ["doni.putra"];
         const AUTH_DOMAIN_SUFFIX = "@fog.sera";
         const MASTER_STORAGE_KEY = "fog_master_units_v2";
@@ -871,6 +844,40 @@
             measurementId: "G-H2BWWEE65H"
         };
 
+        const defaultMasterUnits = {
+            maintanks: [
+                { id: "MT-1", name: "Maintank Kelanis", cap: 500000 },
+                { id: "MT-2", name: "Maintank SERA", cap: 200000 }
+            ],
+            fuelUnits: [
+                { id: "FT-01", type: "Fuel Truck", cap: 20000 },
+                { id: "FT-02", type: "Fuel Truck", cap: 20000 },
+                { id: "FT-03", type: "Fuel Truck", cap: 16000 },
+                { id: "FT-04", type: "Fuel Truck", cap: 16000 },
+                { id: "FS-01", type: "Fuel Skid", cap: 50000 },
+                { id: "FS-02", type: "Fuel Skid", cap: 30000 }
+            ],
+            oilCatalog: [
+                { name: "Engine Oil SAE 15W-40", cat: "Oil", unit: "L" },
+                { name: "Hydraulic Oil ISO VG 46", cat: "Oil", unit: "L" },
+                { name: "Transmission Oil TO-4 SAE 30", cat: "Oil", unit: "L" },
+                { name: "Grease EP-2 Lithium", cat: "Grease", unit: "Kg" }
+            ],
+            lubeTrucks: [
+                { id: "LT-01", area: "Pit Utara & Hauling", oils: ["Engine Oil SAE 15W-40", "Hydraulic Oil ISO VG 46", "Grease EP-2 Lithium"] },
+                { id: "LT-02", area: "Pit Tengah & Workshop", oils: ["Engine Oil SAE 15W-40", "Transmission Oil TO-4 SAE 30", "Grease EP-2 Lithium"] },
+                { id: "LT-03", area: "Disposal & Support", oils: ["Hydraulic Oil ISO VG 46", "Grease EP-2 Lithium"] }
+            ],
+            adminUsernames: ["doni.putra"]
+        };
+
+        let masterUnits = loadMasterUnits();
+        let mockDatasets = loadDatasets();
+        let currentDate = getTodayLocalISO();
+        let currentShift = "Shift 1";
+        let currentOilLocFilter = "ALL";
+        let uploadedExcelWorkbook = null;
+
         let firebaseDb = null;
         let firebaseAuth = null;
         let firebaseCurrentUser = null;
@@ -882,6 +889,120 @@
             return new Date(now.getTime() - offset).toISOString().split("T")[0];
         }
 
+        function toSafeArray(val, fallback) {
+            if (Array.isArray(val)) return val;
+            if (val && typeof val === "object") return Object.values(val);
+            return fallback ? JSON.parse(JSON.stringify(fallback)) : [];
+        }
+
+        function loadMasterUnits() {
+            try {
+                const raw = localStorage.getItem(MASTER_STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    return {
+                        ...defaultMasterUnits,
+                        ...parsed,
+                        maintanks: toSafeArray(parsed.maintanks, defaultMasterUnits.maintanks),
+                        fuelUnits: toSafeArray(parsed.fuelUnits, defaultMasterUnits.fuelUnits),
+                        oilCatalog: toSafeArray(parsed.oilCatalog, defaultMasterUnits.oilCatalog),
+                        lubeTrucks: toSafeArray(parsed.lubeTrucks, defaultMasterUnits.lubeTrucks).map(lt => ({
+                            ...lt,
+                            oils: toSafeArray(lt.oils, [])
+                        })),
+                        adminUsernames: toSafeArray(parsed.adminUsernames, DEFAULT_SUPER_ADMINS)
+                    };
+                }
+            } catch (e) {}
+            return JSON.parse(JSON.stringify(defaultMasterUnits));
+        }
+
+        function saveMasterUnitsLocal() {
+            localStorage.setItem(MASTER_STORAGE_KEY, JSON.stringify(masterUnits));
+        }
+
+        function buildEmptyShiftFromMaster() {
+            const maintank = (masterUnits.maintanks || []).map(m => ({
+                name: m.name, cap: Number(m.cap) || 0, awal: 0, in: 0, out: 0, akhir: 0
+            }));
+            const fuelUnits = (masterUnits.fuelUnits || []).map(u => ({
+                id: u.id, type: u.type, cap: Number(u.cap) || 0, awal: 0, in: 0, out: 0, akhir: 0, status: "Ready"
+            }));
+            const oilGrease = [];
+            (masterUnits.oilCatalog || []).forEach(o => {
+                oilGrease.push({ loc: "Gudang Utama", name: o.name, cat: o.cat, unit: o.unit, awal: 0, in: 0, out: 0, akhir: 0 });
+            });
+            (masterUnits.lubeTrucks || []).forEach(lt => {
+                (lt.oils || []).forEach(oilName => {
+                    const catObj = (masterUnits.oilCatalog || []).find(x => x.name === oilName) || { cat: "Oil", unit: "L" };
+                    oilGrease.push({ loc: lt.id, name: oilName, cat: catObj.cat, unit: catObj.unit, awal: 0, in: 0, out: 0, akhir: 0 });
+                });
+            });
+            const lubeTruck = (masterUnits.lubeTrucks || []).map(lt => ({
+                id: lt.id, area: lt.area, status: "Ready", note: "Siap operasi lapangan"
+            }));
+            return { maintank, fuelUnits, oilGrease, lubeTruck };
+        }
+
+        function normalizeShiftData(sData) {
+            const safe = sData && typeof sData === "object" ? sData : {};
+            return {
+                maintank: toSafeArray(safe.maintank, []),
+                fuelUnits: toSafeArray(safe.fuelUnits, []),
+                oilGrease: toSafeArray(safe.oilGrease, []),
+                lubeTruck: toSafeArray(safe.lubeTruck, [])
+            };
+        }
+
+        function normalizeAllDatasets(rawObj) {
+            const out = {};
+            if (!rawObj || typeof rawObj !== "object") return out;
+            Object.keys(rawObj).forEach(dateKey => {
+                const dVal = rawObj[dateKey] || {};
+                out[dateKey] = {
+                    "Shift 1": normalizeShiftData(dVal["Shift 1"]),
+                    "Shift 2": normalizeShiftData(dVal["Shift 2"])
+                };
+            });
+            return out;
+        }
+
+        function loadDatasets() {
+            try {
+                const raw = localStorage.getItem(DATASET_STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (parsed && typeof parsed === "object" && Object.keys(parsed).length > 0) {
+                        return normalizeAllDatasets(parsed);
+                    }
+                }
+            } catch (e) {}
+            const today = getTodayLocalISO();
+            return {
+                [today]: {
+                    "Shift 1": buildEmptyShiftFromMaster(),
+                    "Shift 2": buildEmptyShiftFromMaster()
+                }
+            };
+        }
+
+        function saveDatasetsLocal() {
+            localStorage.setItem(DATASET_STORAGE_KEY, JSON.stringify(mockDatasets));
+        }
+
+        function ensureDateShiftExists(dateStr, shiftStr) {
+            if (!mockDatasets[dateStr]) {
+                mockDatasets[dateStr] = {
+                    "Shift 1": buildEmptyShiftFromMaster(),
+                    "Shift 2": buildEmptyShiftFromMaster()
+                };
+            }
+            if (shiftStr && shiftStr !== "All Shift" && !mockDatasets[dateStr][shiftStr]) {
+                mockDatasets[dateStr][shiftStr] = buildEmptyShiftFromMaster();
+            }
+        }
+
+        // ==================== HAK AKSES ADMIN & LOGIN FIREBASE ====================
         function getCurrentUsername() {
             if (firebaseCurrentUser && firebaseCurrentUser.email) {
                 return firebaseCurrentUser.email.split("@")[0].toLowerCase().trim();
@@ -916,10 +1037,10 @@
 
             if (masterBtn) {
                 if (isCurrentUserAdmin()) {
-                    masterBtn.className = "flex items-center gap-1.5 bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/40 font-semibold text-xs px-3.5 py-2 rounded-xl transition cursor-pointer";
-                    if (iconWrap) iconWrap.innerHTML = `<i data-lucide="sliders" class="w-4 h-4 text-amber-400"></i>`;
+                    masterBtn.className = "flex items-center gap-1.5 bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/40 font-semibold text-[11px] sm:text-xs px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-lg sm:rounded-xl transition whitespace-nowrap shrink-0 cursor-pointer";
+                    if (iconWrap) iconWrap.innerHTML = `<i data-lucide="sliders" class="w-3.5 h-3.5 sm:w-4 sm:h-4 text-amber-400"></i>`;
                 } else {
-                    masterBtn.className = "flex items-center gap-1.5 bg-slate-800/80 hover:bg-slate-800 text-slate-400 border border-slate-700 font-semibold text-xs px-3.5 py-2 rounded-xl transition cursor-pointer";
+                    masterBtn.className = "flex items-center gap-1.5 bg-slate-800/80 hover:bg-slate-800 text-slate-400 border border-slate-700 font-semibold text-[11px] sm:text-xs px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-lg sm:rounded-xl transition whitespace-nowrap shrink-0 cursor-pointer";
                     if (iconWrap) iconWrap.innerHTML = `<i data-lucide="lock" class="w-3.5 h-3.5 text-slate-400"></i>`;
                 }
             }
@@ -983,14 +1104,15 @@
         }
 
         async function logoutFirebaseUser() {
-            if (firebaseAuth) {
-                await firebaseAuth.signOut();
-            }
+            try {
+                if (firebaseAuth) await firebaseAuth.signOut();
+            } catch (e) {}
             firebaseCurrentUser = null;
             lockSiteAccess();
             showToast("Anda telah keluar dari akun.");
         }
 
+        // ==================== FIREBASE REALTIME SYNC ====================
         function initFirebaseConnection() {
             if (typeof firebase === "undefined") return;
             try {
@@ -1015,35 +1137,6 @@
             }
         }
 
-        function toSafeArray(val, fallback) {
-            if (Array.isArray(val)) return val;
-            if (val && typeof val === "object") return Object.values(val);
-            return fallback ? JSON.parse(JSON.stringify(fallback)) : [];
-        }
-
-        function normalizeShiftData(sData) {
-            const safe = sData && typeof sData === "object" ? sData : {};
-            return {
-                maintank: toSafeArray(safe.maintank, []),
-                fuelUnits: toSafeArray(safe.fuelUnits, []),
-                oilGrease: toSafeArray(safe.oilGrease, []),
-                lubeTruck: toSafeArray(safe.lubeTruck, [])
-            };
-        }
-
-        function normalizeAllDatasets(rawObj) {
-            const out = {};
-            if (!rawObj || typeof rawObj !== "object") return out;
-            Object.keys(rawObj).forEach(dateKey => {
-                const dVal = rawObj[dateKey] || {};
-                out[dateKey] = {
-                    "Shift 1": normalizeShiftData(dVal["Shift 1"]),
-                    "Shift 2": normalizeShiftData(dVal["Shift 2"])
-                };
-            });
-            return out;
-        }
-
         function attachRealtimeDatabaseListeners() {
             if (!firebaseDb || !firebaseCurrentUser) return;
             const badge = document.getElementById("sync-status-badge");
@@ -1051,7 +1144,6 @@
                 badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span> Menghubungkan Cloud...`;
             }
 
-            // 1. Listen perubahan Master Units secara Real-Time
             firebaseDb.ref("fog_system/master").on("value", (snapshot) => {
                 const val = snapshot.val();
                 if (val && typeof val === "object") {
@@ -1069,7 +1161,7 @@
                         lubeTrucks: normalizedLt,
                         adminUsernames: toSafeArray(val.adminUsernames, DEFAULT_SUPER_ADMINS)
                     };
-                    localStorage.setItem(MASTER_STORAGE_KEY, JSON.stringify(masterUnits));
+                    saveMasterUnitsLocal();
                     updateAdminRoleUI();
                     renderMasterAdminLists();
                     renderDashboard();
@@ -1078,11 +1170,10 @@
             }, (err) => {
                 console.error("Firebase Master Read Error:", err);
                 if (badge) {
-                    badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-rose-500"></span> Error Baca Master: ${err.code || err.message}`;
+                    badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-rose-500"></span> Error Master: ${err.code || err.message}`;
                 }
             });
 
-            // 2. Listen perubahan seluruh Datasets transaksi secara Real-Time
             firebaseDb.ref("fog_system/datasets").on("value", (snapshot) => {
                 const val = snapshot.val();
                 const dayCount = val && typeof val === "object" ? Object.keys(val).length : 0;
@@ -1093,7 +1184,7 @@
                     isApplyingRemoteUpdate = true;
                     mockDatasets = normalizeAllDatasets(val);
                     syncMasterToAllDatasets();
-                    localStorage.setItem(DATASET_STORAGE_KEY, JSON.stringify(mockDatasets));
+                    saveDatasetsLocal();
                     renderDashboard();
                     isApplyingRemoteUpdate = false;
                 }
@@ -1114,10 +1205,38 @@
             }).catch((err) => {
                 console.error("Firebase Write Check Failed:", err);
                 if (badge) {
-                    badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-rose-500"></span> Gagal Tulis DB (${err.code || "Cek Rules/URL"})`;
+                    badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-rose-500"></span> Gagal Tulis DB (${err.code || "Cek Rules"})`;
                 }
                 showToast(`PERINGATAN CLOUD: ${err.message} — Periksa Realtime Database Rules & URL!`);
             });
+        }
+
+        function pushMasterToFirebase(callback) {
+            const activeUser = firebaseCurrentUser || (firebaseAuth && firebaseAuth.currentUser);
+            if (!firebaseDb || !activeUser || isApplyingRemoteUpdate) {
+                if (callback) callback(false, "Sesi Firebase belum aktif");
+                return;
+            }
+            firebaseDb.ref("fog_system/master").set(masterUnits)
+                .then(() => { if (callback) callback(true); })
+                .catch(err => {
+                    console.error("Push master failed:", err);
+                    if (callback) callback(false, err.message);
+                });
+        }
+
+        function pushDatasetsToFirebase(callback) {
+            const activeUser = firebaseCurrentUser || (firebaseAuth && firebaseAuth.currentUser);
+            if (!firebaseDb || !activeUser || isApplyingRemoteUpdate) {
+                if (callback) callback(false, "Sesi Firebase belum aktif");
+                return;
+            }
+            firebaseDb.ref("fog_system/datasets").set(mockDatasets)
+                .then(() => { if (callback) callback(true); })
+                .catch(err => {
+                    console.error("Push datasets failed:", err);
+                    if (callback) callback(false, err.message);
+                });
         }
 
         function forceSyncToCloudNow() {
@@ -1140,4 +1259,1027 @@
                 });
             });
         }
-// ... existing code ... -->
+
+        // ==================== SINKRONISASI MASTER KE SEMUA TANGGAL ====================
+        function syncMasterToAllDatasets() {
+            Object.keys(mockDatasets).forEach(dateKey => {
+                ["Shift 1", "Shift 2"].forEach(sh => {
+                    if (!mockDatasets[dateKey][sh]) {
+                        mockDatasets[dateKey][sh] = buildEmptyShiftFromMaster();
+                        return;
+                    }
+                    const ds = mockDatasets[dateKey][sh];
+                    ds.maintank = Array.isArray(ds.maintank) ? ds.maintank : [];
+                    ds.fuelUnits = Array.isArray(ds.fuelUnits) ? ds.fuelUnits : [];
+                    ds.oilGrease = Array.isArray(ds.oilGrease) ? ds.oilGrease : [];
+                    ds.lubeTruck = Array.isArray(ds.lubeTruck) ? ds.lubeTruck : [];
+
+                    // 1. Maintanks
+                    ds.maintank = (masterUnits.maintanks || []).map((m, idx) => {
+                        const existing = ds.maintank[idx] || ds.maintank.find(x => x && x.name === m.name);
+                        return existing
+                            ? { ...existing, name: m.name, cap: Number(m.cap) || 0 }
+                            : { name: m.name, cap: Number(m.cap) || 0, awal: 0, in: 0, out: 0, akhir: 0 };
+                    });
+
+                    // 2. Fuel Units
+                    ds.fuelUnits = (masterUnits.fuelUnits || []).map(u => {
+                        const existing = ds.fuelUnits.find(x => x && x.id === u.id);
+                        return existing
+                            ? { ...existing, type: u.type, cap: Number(u.cap) || 0 }
+                            : { id: u.id, type: u.type, cap: Number(u.cap) || 0, awal: 0, in: 0, out: 0, akhir: 0, status: "Ready" };
+                    });
+
+                    // 3. Lube Trucks
+                    ds.lubeTruck = (masterUnits.lubeTrucks || []).map(lt => {
+                        const existing = ds.lubeTruck.find(x => x && x.id === lt.id);
+                        return existing
+                            ? { ...existing, area: lt.area }
+                            : { id: lt.id, area: lt.area, status: "Ready", note: "Siap operasi lapangan" };
+                    });
+
+                    // 4. Oil & Grease
+                    const expectedOilRows = [];
+                    (masterUnits.oilCatalog || []).forEach(o => {
+                        const exGudang = ds.oilGrease.find(x => x && x.loc === "Gudang Utama" && x.name === o.name);
+                        expectedOilRows.push(exGudang
+                            ? { ...exGudang, cat: o.cat, unit: o.unit }
+                            : { loc: "Gudang Utama", name: o.name, cat: o.cat, unit: o.unit, awal: 0, in: 0, out: 0, akhir: 0 }
+                        );
+                    });
+                    (masterUnits.lubeTrucks || []).forEach(lt => {
+                        (lt.oils || []).forEach(oilName => {
+                            const catObj = (masterUnits.oilCatalog || []).find(x => x.name === oilName) || { cat: "Oil", unit: "L" };
+                            const exLt = ds.oilGrease.find(x => x && x.loc === lt.id && x.name === oilName);
+                            expectedOilRows.push(exLt
+                                ? { ...exLt, cat: catObj.cat, unit: catObj.unit }
+                                : { loc: lt.id, name: oilName, cat: catObj.cat, unit: catObj.unit, awal: 0, in: 0, out: 0, akhir: 0 }
+                            );
+                        });
+                    });
+                    ds.oilGrease = expectedOilRows;
+                });
+            });
+            saveDatasetsLocal();
+        }
+
+        // ==================== MERGE ALL SHIFT (SHIFT 1 + SHIFT 2) ====================
+        function getViewDataForDateAndShift(dateStr, shiftStr) {
+            ensureDateShiftExists(dateStr, "Shift 1");
+            if (shiftStr !== "All Shift") {
+                return mockDatasets[dateStr][shiftStr];
+            }
+
+            const s1 = normalizeShiftData(mockDatasets[dateStr]["Shift 1"]);
+            const s2 = normalizeShiftData(mockDatasets[dateStr]["Shift 2"]);
+
+            const maintank = (s1.maintank || []).map((m1, idx) => {
+                const m2 = (s2.maintank || [])[idx] || m1;
+                const hasS2 = (Number(m2.awal) || Number(m2.in) || Number(m2.out) || Number(m2.akhir)) > 0;
+                return {
+                    name: m1.name,
+                    cap: m1.cap,
+                    awal: Number(m1.awal) || 0,
+                    in: (Number(m1.in) || 0) + (Number(m2.in) || 0),
+                    out: (Number(m1.out) || 0) + (Number(m2.out) || 0),
+                    akhir: hasS2 ? (Number(m2.akhir) || 0) : (Number(m1.akhir) || 0)
+                };
+            });
+
+            const fuelUnits = (s1.fuelUnits || []).map((u1, idx) => {
+                const u2 = (s2.fuelUnits || []).find(x => x.id === u1.id) || (s2.fuelUnits || [])[idx] || u1;
+                const hasS2 = (Number(u2.awal) || Number(u2.in) || Number(u2.out) || Number(u2.akhir)) > 0;
+                return {
+                    id: u1.id,
+                    type: u1.type,
+                    cap: u1.cap,
+                    awal: Number(u1.awal) || 0,
+                    in: (Number(u1.in) || 0) + (Number(u2.in) || 0),
+                    out: (Number(u1.out) || 0) + (Number(u2.out) || 0),
+                    akhir: hasS2 ? (Number(u2.akhir) || 0) : (Number(u1.akhir) || 0),
+                    status: hasS2 ? (u2.status || u1.status) : (u1.status || "Ready")
+                };
+            });
+
+            const oilGrease = (s1.oilGrease || []).map((o1, idx) => {
+                const o2 = (s2.oilGrease || []).find(x => x.loc === o1.loc && x.name === o1.name) || (s2.oilGrease || [])[idx] || o1;
+                const hasS2 = (Number(o2.awal) || Number(o2.in) || Number(o2.out) || Number(o2.akhir)) > 0;
+                return {
+                    loc: o1.loc,
+                    name: o1.name,
+                    cat: o1.cat,
+                    unit: o1.unit,
+                    awal: Number(o1.awal) || 0,
+                    in: (Number(o1.in) || 0) + (Number(o2.in) || 0),
+                    out: (Number(o1.out) || 0) + (Number(o2.out) || 0),
+                    akhir: hasS2 ? (Number(o2.akhir) || 0) : (Number(o1.akhir) || 0)
+                };
+            });
+
+            const lubeTruck = (s1.lubeTruck || []).map((lt1, idx) => {
+                const lt2 = (s2.lubeTruck || []).find(x => x.id === lt1.id) || (s2.lubeTruck || [])[idx] || lt1;
+                return {
+                    id: lt1.id,
+                    area: lt1.area,
+                    status: lt2.status || lt1.status || "Ready",
+                    note: `S1: ${lt1.status} (${lt1.note || "-"}) | S2: ${lt2.status} (${lt2.note || "-"})`
+                };
+            });
+
+            return { maintank, fuelUnits, oilGrease, lubeTruck };
+        }
+
+        // ==================== RENDERING DASHBOARD ====================
+        function formatNumber(n) {
+            return Number(n || 0).toLocaleString("id-ID");
+        }
+
+        function statusBadgeHTML(status) {
+            if (status === "Ready") {
+                return `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>Ready</span>`;
+            }
+            if (status === "Standby") {
+                return `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800"><span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>Standby</span>`;
+            }
+            return `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-rose-100 text-rose-800"><span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span>Breakdown</span>`;
+        }
+
+        function renderDashboard() {
+            const data = getViewDataForDateAndShift(currentDate, currentShift);
+
+            const mBadge = document.getElementById("maintank-shift-badge");
+            const oBadge = document.getElementById("oil-shift-badge");
+            const lBadge = document.getElementById("lt-shift-badge");
+            if (mBadge) mBadge.textContent = currentShift;
+            if (oBadge) oBadge.textContent = currentShift;
+            if (lBadge) lBadge.textContent = currentShift;
+
+            // KPI 1: Solar
+            const maintankSum = (data.maintank || []).reduce((acc, m) => acc + (Number(m.akhir) || 0), 0);
+            const unitFuelSum = (data.fuelUnits || []).reduce((acc, u) => acc + (Number(u.akhir) || 0), 0);
+            document.getElementById("kpi-total-solar").textContent = `${formatNumber(maintankSum + unitFuelSum)} L`;
+            document.getElementById("kpi-solar-breakdown").textContent = `Maintank: ${formatNumber(maintankSum)} L • Unit: ${formatNumber(unitFuelSum)} L`;
+
+            // KPI 2: Oil & Grease
+            const oilSum = (data.oilGrease || []).filter(x => x.cat === "Oil").reduce((acc, x) => acc + (Number(x.akhir) || 0), 0);
+            const greaseSum = (data.oilGrease || []).filter(x => x.cat === "Grease").reduce((acc, x) => acc + (Number(x.akhir) || 0), 0);
+            document.getElementById("kpi-total-oil").textContent = `${formatNumber(oilSum)} L`;
+            document.getElementById("kpi-total-grease").textContent = `/ ${formatNumber(greaseSum)} Kg`;
+
+            // KPI 3: Fuel Units Readiness
+            const totalFu = (data.fuelUnits || []).length;
+            const readyFu = (data.fuelUnits || []).filter(u => u.status === "Ready").length;
+            const downFu = (data.fuelUnits || []).filter(u => u.status === "Breakdown").length;
+            const ftCount = (data.fuelUnits || []).filter(u => u.type === "Fuel Truck").length;
+            const fsCount = (data.fuelUnits || []).filter(u => u.type === "Fuel Skid").length;
+            const ftPct = totalFu > 0 ? Math.round((readyFu / totalFu) * 100) : 0;
+            document.getElementById("kpi-ft-ready").textContent = `${readyFu} / ${totalFu}`;
+            document.getElementById("kpi-ft-pct").textContent = `${ftPct}%`;
+            document.getElementById("kpi-ft-detail").textContent = `${ftCount} FT • ${fsCount} Fuel Skid`;
+            document.getElementById("kpi-ft-down").textContent = `${downFu} Breakdown`;
+
+            // KPI 4: Lube Truck Readiness
+            const totalLt = (data.lubeTruck || []).length;
+            const readyLt = (data.lubeTruck || []).filter(lt => lt.status === "Ready").length;
+            const downLt = (data.lubeTruck || []).filter(lt => lt.status !== "Ready").length;
+            const ltPct = totalLt > 0 ? Math.round((readyLt / totalLt) * 100) : 0;
+            document.getElementById("kpi-lt-ready").textContent = `${readyLt} / ${totalLt}`;
+            document.getElementById("kpi-lt-pct").textContent = `${ltPct}%`;
+            document.getElementById("kpi-lt-down").textContent = downLt > 0 ? `${downLt} Non-Ready` : "Semua Siap Operasi";
+
+            // Render Maintank Cards
+            const mtContainer = document.getElementById("maintank-cards-container");
+            if (mtContainer) {
+                mtContainer.innerHTML = (data.maintank || []).map(m => {
+                    const pct = m.cap > 0 ? Math.min(100, Math.round((m.akhir / m.cap) * 100)) : 0;
+                    const barColor = pct < 25 ? "bg-rose-500" : (pct < 50 ? "bg-amber-500" : "bg-emerald-500");
+                    return `
+                        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200/80 space-y-2.5">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <h4 class="font-bold text-slate-800 text-sm">${m.name}</h4>
+                                    <p class="text-[11px] text-slate-500 font-mono">Akhir: <strong class="text-slate-900">${formatNumber(m.akhir)} L</strong> / ${formatNumber(m.cap)} L</p>
+                                </div>
+                                <span class="text-xs font-extrabold px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-slate-700 font-mono">${pct}%</span>
+                            </div>
+                            <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden">
+                                <div class="h-full ${barColor} progress-smooth rounded-full" style="width: ${pct}%"></div>
+                            </div>
+                            <div class="grid grid-cols-3 gap-2 pt-1 text-[11px] font-mono">
+                                <div class="bg-white px-2.5 py-1.5 rounded-lg border border-slate-100">
+                                    <span class="block text-[10px] text-slate-400 font-sans">Awal</span>
+                                    <strong class="text-slate-700">${formatNumber(m.awal)}</strong>
+                                </div>
+                                <div class="bg-white px-2.5 py-1.5 rounded-lg border border-slate-100">
+                                    <span class="block text-[10px] text-emerald-600 font-sans">In (+)</span>
+                                    <strong class="text-emerald-700">+${formatNumber(m.in)}</strong>
+                                </div>
+                                <div class="bg-white px-2.5 py-1.5 rounded-lg border border-slate-100">
+                                    <span class="block text-[10px] text-amber-600 font-sans">Out (-)</span>
+                                    <strong class="text-amber-700">-${formatNumber(m.out)}</strong>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }).join("");
+            }
+
+            // Render Fuel Units Table
+            const fuTbody = document.getElementById("fuel-unit-tbody");
+            if (fuTbody) {
+                fuTbody.innerHTML = (data.fuelUnits || []).map(u => `
+                    <tr class="hover:bg-slate-50/80 transition">
+                        <td class="py-3 px-4">
+                            <span class="font-bold text-slate-800 block">${u.id}</span>
+                            <span class="text-[11px] text-slate-400">${u.type}</span>
+                        </td>
+                        <td class="py-3 px-3 text-right font-mono text-slate-500">${formatNumber(u.cap)} L</td>
+                        <td class="py-3 px-3 text-right font-mono text-slate-700">${formatNumber(u.awal)}</td>
+                        <td class="py-3 px-3 text-right font-mono font-semibold text-emerald-600">+${formatNumber(u.in)}</td>
+                        <td class="py-3 px-3 text-right font-mono font-semibold text-amber-600">-${formatNumber(u.out)}</td>
+                        <td class="py-3 px-3 text-right font-mono font-extrabold text-slate-900">${formatNumber(u.akhir)} L</td>
+                        <td class="py-3 px-4 text-center">${statusBadgeHTML(u.status)}</td>
+                    </tr>
+                `).join("");
+            }
+
+            // Render Oil Location Filter Pills
+            const locSet = new Set(["ALL", "Gudang Utama", ...(masterUnits.lubeTrucks || []).map(lt => lt.id)]);
+            const filterWrap = document.getElementById("oil-location-filters");
+            if (filterWrap) {
+                filterWrap.innerHTML = Array.from(locSet).map(loc => {
+                    const active = currentOilLocFilter === loc;
+                    return `<button onclick="setOilLocationFilter('${loc}')" class="px-3 py-1 rounded-lg font-semibold transition cursor-pointer ${active ? 'bg-navy-900 text-amber-400' : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-50'}">${loc === 'ALL' ? 'Semua Lokasi' : loc}</button>`;
+                }).join("");
+            }
+
+            // Render Oil & Grease Table
+            const oilRows = (data.oilGrease || []).filter(o => currentOilLocFilter === "ALL" || o.loc === currentOilLocFilter);
+            const oilTbody = document.getElementById("oil-grease-tbody");
+            if (oilTbody) {
+                oilTbody.innerHTML = oilRows.map(o => `
+                    <tr class="hover:bg-slate-50/80 transition">
+                        <td class="py-3 px-4 font-bold text-slate-800">${o.loc}</td>
+                        <td class="py-3 px-3">
+                            <span class="font-medium text-slate-700 block">${o.name}</span>
+                            <span class="text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded ${o.cat === 'Grease' ? 'bg-purple-50 text-purple-700' : 'bg-blue-50 text-blue-700'}">${o.cat}</span>
+                        </td>
+                        <td class="py-3 px-3 text-right font-mono text-slate-600">${formatNumber(o.awal)}</td>
+                        <td class="py-3 px-3 text-right font-mono font-semibold text-emerald-600">+${formatNumber(o.in)}</td>
+                        <td class="py-3 px-3 text-right font-mono font-semibold text-amber-600">-${formatNumber(o.out)}</td>
+                        <td class="py-3 px-3 text-right font-mono font-extrabold text-slate-900">${formatNumber(o.akhir)}</td>
+                        <td class="py-3 px-4 text-center font-mono text-xs font-bold text-slate-500">${o.unit}</td>
+                    </tr>
+                `).join("");
+            }
+
+            // Render Lube Truck Cards
+            const ltList = document.getElementById("lube-truck-list");
+            if (ltList) {
+                ltList.innerHTML = (data.lubeTruck || []).map(lt => `
+                    <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 flex items-start justify-between gap-3">
+                        <div class="space-y-1">
+                            <div class="flex items-center gap-2">
+                                <span class="font-extrabold text-slate-900 text-sm">${lt.id}</span>
+                                <span class="text-[11px] font-medium text-slate-500">• ${lt.area}</span>
+                            </div>
+                            <p class="text-xs text-slate-600 leading-relaxed">${lt.note || "Siap operasi"}</p>
+                        </div>
+                        <div class="shrink-0">${statusBadgeHTML(lt.status)}</div>
+                    </div>
+                `).join("");
+            }
+
+            if (typeof lucide !== "undefined") lucide.createIcons();
+        }
+
+        // ==================== NAVIGASI TAB & FILTER ====================
+        function selectShift(shift) {
+            currentShift = shift;
+            document.querySelectorAll(".shift-btn").forEach(btn => {
+                btn.classList.remove("bg-amber-500", "text-navy-950", "shadow-sm");
+                btn.classList.add("text-slate-300");
+            });
+            const activeId = shift === "All Shift" ? "btn-shift-all" : (shift === "Shift 1" ? "btn-shift-1" : "btn-shift-2");
+            const activeBtn = document.getElementById(activeId);
+            if (activeBtn) {
+                activeBtn.classList.remove("text-slate-300");
+                activeBtn.classList.add("bg-amber-500", "text-navy-950", "shadow-sm");
+            }
+            renderDashboard();
+        }
+
+        function setOilLocationFilter(loc) {
+            currentOilLocFilter = loc;
+            renderDashboard();
+        }
+
+        function switchTab(tab) {
+            document.querySelectorAll(".nav-tab").forEach(btn => {
+                btn.classList.remove("tab-active");
+                btn.classList.add("text-slate-400");
+            });
+            const activeTab = document.getElementById(`tab-${tab}`);
+            if (activeTab) {
+                activeTab.classList.add("tab-active");
+                activeTab.classList.remove("text-slate-400");
+            }
+
+            const secSummary = document.getElementById("section-summary");
+            const secFuel = document.getElementById("section-fuel");
+            const secOil = document.getElementById("section-oil-lube");
+
+            if (tab === "summary") {
+                secSummary.classList.remove("hidden");
+                secFuel.classList.remove("hidden");
+                secOil.classList.remove("hidden");
+            } else if (tab === "fuel") {
+                secSummary.classList.add("hidden");
+                secFuel.classList.remove("hidden");
+                secOil.classList.add("hidden");
+            } else if (tab === "oil") {
+                secSummary.classList.add("hidden");
+                secFuel.classList.add("hidden");
+                secOil.classList.remove("hidden");
+            }
+        }
+
+        // ==================== MODAL HELPERS & INPUT MANUAL ====================
+        function showModalFeedback(elId, msg, isSuccess) {
+            const el = document.getElementById(elId);
+            if (!el) return;
+            el.textContent = msg;
+            el.className = isSuccess
+                ? "rounded-xl px-4 py-2.5 text-xs font-bold border bg-emerald-50 border-emerald-200 text-emerald-800 block"
+                : "rounded-xl px-4 py-2.5 text-xs font-bold border bg-rose-50 border-rose-200 text-rose-800 block";
+        }
+
+        function openModal(id) {
+            const el = document.getElementById(id);
+            if (!el) return;
+            el.classList.remove("hidden");
+            el.classList.add("flex");
+
+            if (id === "modal-manual") {
+                const fb = document.getElementById("manual-modal-feedback");
+                if (fb) fb.classList.add("hidden");
+                document.getElementById("input-manual-date").value = currentDate;
+                document.getElementById("input-manual-shift").value = (currentShift === "All Shift") ? "Shift 1" : currentShift;
+                syncManualModalHeader();
+                toggleManualFields();
+            } else if (id === "modal-export-excel") {
+                document.getElementById("export-date-start").value = currentDate;
+                document.getElementById("export-date-end").value = currentDate;
+                document.getElementById("export-shift-filter").value = (currentShift === "All Shift") ? "ALL" : currentShift;
+            }
+            if (typeof lucide !== "undefined") lucide.createIcons();
+        }
+
+        function closeModal(id) {
+            const el = document.getElementById(id);
+            if (!el) return;
+            el.classList.add("hidden");
+            el.classList.remove("flex");
+        }
+
+        function syncManualModalHeader() {
+            const d = document.getElementById("input-manual-date").value || currentDate;
+            const s = document.getElementById("input-manual-shift").value || "Shift 1";
+            const sub = document.getElementById("modal-manual-subtitle");
+            if (sub) sub.textContent = `Tanggal: ${d} • ${s}`;
+            prefillManualCurrentValues();
+        }
+
+        function toggleManualFields() {
+            const cat = document.getElementById("input-category").value;
+            const targetSelect = document.getElementById("input-item-target");
+            const labelTarget = document.getElementById("label-item-target");
+            const oilTypeWrap = document.getElementById("field-oil-type");
+            const oilTypeSelect = document.getElementById("input-oil-type");
+            const stockNums = document.getElementById("field-stock-numbers");
+            const previewBox = document.getElementById("preview-akhir-box");
+            const readinessWrap = document.getElementById("field-readiness");
+            const ltNoteWrap = document.getElementById("field-lt-note");
+
+            oilTypeWrap.classList.add("hidden");
+            stockNums.classList.remove("hidden");
+            previewBox.classList.remove("hidden");
+            readinessWrap.classList.add("hidden");
+            ltNoteWrap.classList.add("hidden");
+
+            if (cat === "maintank") {
+                labelTarget.textContent = "Pilih Maintank";
+                targetSelect.innerHTML = (masterUnits.maintanks || []).map(m =>
+                    `<option value="${m.name}">${m.name} (Kap. ${formatNumber(m.cap)} L)</option>`
+                ).join("");
+            } else if (cat === "fuelUnit") {
+                labelTarget.textContent = "Pilih Unit Fuel Truck / Fuel Skid";
+                readinessWrap.classList.remove("hidden");
+                targetSelect.innerHTML = (masterUnits.fuelUnits || []).map(u =>
+                    `<option value="${u.id}">${u.id} — ${u.type} (Kap. ${formatNumber(u.cap)} L)</option>`
+                ).join("");
+            } else if (cat === "oilGrease") {
+                labelTarget.textContent = "Pilih Lokasi / Lube Truck";
+                oilTypeWrap.classList.remove("hidden");
+                const locs = ["Gudang Utama", ...(masterUnits.lubeTrucks || []).map(lt => lt.id)];
+                targetSelect.innerHTML = locs.map(l => `<option value="${l}">${l}</option>`).join("");
+                oilTypeSelect.innerHTML = (masterUnits.oilCatalog || []).map(o =>
+                    `<option value="${o.name}">${o.name} (${o.unit})</option>`
+                ).join("");
+            } else if (cat === "lubeTruck") {
+                labelTarget.textContent = "Pilih Unit Lube Truck";
+                stockNums.classList.add("hidden");
+                previewBox.classList.add("hidden");
+                readinessWrap.classList.remove("hidden");
+                ltNoteWrap.classList.remove("hidden");
+                targetSelect.innerHTML = (masterUnits.lubeTrucks || []).map(lt =>
+                    `<option value="${lt.id}">${lt.id} (${lt.area})</option>`
+                ).join("");
+            }
+            prefillManualCurrentValues();
+        }
+
+        function prefillManualCurrentValues() {
+            const targetDate = document.getElementById("input-manual-date").value || currentDate;
+            const targetShift = document.getElementById("input-manual-shift").value || "Shift 1";
+            ensureDateShiftExists(targetDate, targetShift);
+            const sData = mockDatasets[targetDate][targetShift];
+            const cat = document.getElementById("input-category").value;
+            const targetVal = document.getElementById("input-item-target").value;
+
+            if (cat === "maintank") {
+                const item = (sData.maintank || []).find(m => m.name === targetVal);
+                document.getElementById("unit-badge-1").textContent = "(L)";
+                if (item) {
+                    document.getElementById("input-awal").value = item.awal || 0;
+                    document.getElementById("input-in").value = item.in || 0;
+                    document.getElementById("input-out").value = item.out || 0;
+                }
+            } else if (cat === "fuelUnit") {
+                const item = (sData.fuelUnits || []).find(u => u.id === targetVal);
+                document.getElementById("unit-badge-1").textContent = "(L)";
+                if (item) {
+                    document.getElementById("input-awal").value = item.awal || 0;
+                    document.getElementById("input-in").value = item.in || 0;
+                    document.getElementById("input-out").value = item.out || 0;
+                    document.getElementById("input-readiness").value = item.status || "Ready";
+                }
+            } else if (cat === "oilGrease") {
+                const oilName = document.getElementById("input-oil-type").value;
+                const catObj = (masterUnits.oilCatalog || []).find(x => x.name === oilName) || { unit: "L" };
+                document.getElementById("unit-badge-1").textContent = `(${catObj.unit})`;
+                const item = (sData.oilGrease || []).find(o => o.loc === targetVal && o.name === oilName);
+                document.getElementById("input-awal").value = item ? (item.awal || 0) : 0;
+                document.getElementById("input-in").value = item ? (item.in || 0) : 0;
+                document.getElementById("input-out").value = item ? (item.out || 0) : 0;
+            } else if (cat === "lubeTruck") {
+                const item = (sData.lubeTruck || []).find(lt => lt.id === targetVal);
+                if (item) {
+                    document.getElementById("input-readiness").value = item.status || "Ready";
+                    document.getElementById("input-lt-note").value = item.note || "";
+                }
+            }
+            calcPreviewAkhir();
+        }
+
+        function calcPreviewAkhir() {
+            const awal = parseFloat(document.getElementById("input-awal").value) || 0;
+            const inc = parseFloat(document.getElementById("input-in").value) || 0;
+            const out = parseFloat(document.getElementById("input-out").value) || 0;
+            const akhir = Math.max(0, awal + inc - out);
+            const unitTxt = document.getElementById("unit-badge-1").textContent.replace(/[()]/g, "") || "L";
+            document.getElementById("preview-akhir-val").textContent = `${formatNumber(akhir)} ${unitTxt}`;
+        }
+
+        function submitManualInput(e) {
+            e.preventDefault();
+            const targetDate = document.getElementById("input-manual-date").value || currentDate;
+            const targetShift = document.getElementById("input-manual-shift").value || "Shift 1";
+            ensureDateShiftExists(targetDate, targetShift);
+
+            const sData = mockDatasets[targetDate][targetShift];
+            const cat = document.getElementById("input-category").value;
+            const targetVal = document.getElementById("input-item-target").value;
+            const awal = parseFloat(document.getElementById("input-awal").value) || 0;
+            const inc = parseFloat(document.getElementById("input-in").value) || 0;
+            const out = parseFloat(document.getElementById("input-out").value) || 0;
+            const akhir = Math.max(0, awal + inc - out);
+
+            if (cat === "maintank") {
+                const item = sData.maintank.find(m => m.name === targetVal);
+                if (item) { item.awal = awal; item.in = inc; item.out = out; item.akhir = akhir; }
+            } else if (cat === "fuelUnit") {
+                const item = sData.fuelUnits.find(u => u.id === targetVal);
+                if (item) {
+                    item.awal = awal; item.in = inc; item.out = out; item.akhir = akhir;
+                    item.status = document.getElementById("input-readiness").value;
+                }
+            } else if (cat === "oilGrease") {
+                const oilName = document.getElementById("input-oil-type").value;
+                const catObj = (masterUnits.oilCatalog || []).find(x => x.name === oilName) || { cat: "Oil", unit: "L" };
+                let item = sData.oilGrease.find(o => o.loc === targetVal && o.name === oilName);
+                if (!item) {
+                    item = { loc: targetVal, name: oilName, cat: catObj.cat, unit: catObj.unit, awal: 0, in: 0, out: 0, akhir: 0 };
+                    sData.oilGrease.push(item);
+                }
+                item.awal = awal; item.in = inc; item.out = out; item.akhir = akhir;
+            } else if (cat === "lubeTruck") {
+                const item = sData.lubeTruck.find(lt => lt.id === targetVal);
+                if (item) {
+                    item.status = document.getElementById("input-readiness").value;
+                    item.note = document.getElementById("input-lt-note").value.trim() || "Operasional normal";
+                }
+            }
+
+            currentDate = targetDate;
+            document.getElementById("filter-date").value = targetDate;
+            if (currentShift !== "All Shift") selectShift(targetShift);
+            else renderDashboard();
+
+            saveDatasetsLocal();
+            pushDatasetsToFirebase((ok, errMsg) => {
+                if (ok) {
+                    showModalFeedback("manual-modal-feedback", `✓ Tersimpan di Cloud Firebase (${targetDate} • ${targetShift}) & Dashboard diperbarui!`, true);
+                    showToast(`Laporan ${targetDate} (${targetShift}) tersimpan ke Cloud!`);
+                } else {
+                    showModalFeedback("manual-modal-feedback", `Tersimpan lokal, namun gagal ke Cloud: ${errMsg}`, false);
+                }
+            });
+        }
+
+        // ==================== MASTER UNIT ADMIN ====================
+        function escapeAttr(str) {
+            return String(str || "").replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/'/g, "&#39;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+        }
+
+        function openMasterAdminDirect() {
+            if (!isCurrentUserAdmin()) {
+                const uname = getCurrentUsername() || "Tamu";
+                showToast(`Akses Terbatas: Akun "${uname}" bukan Admin. Hubungi Admin FOG (${DEFAULT_SUPER_ADMINS.join(", ")}).`);
+                return;
+            }
+            const fb = document.getElementById("master-modal-feedback");
+            if (fb) fb.classList.add("hidden");
+            switchMasterTab("m-fuel");
+            renderMasterAdminLists();
+            openModal("modal-master-admin");
+        }
+
+        function switchMasterTab(tabId) {
+            document.querySelectorAll(".master-subtab").forEach(btn => {
+                btn.classList.remove("bg-white", "text-navy-900", "font-bold", "border-t", "border-x", "border-slate-200");
+                btn.classList.add("text-slate-600", "font-semibold");
+            });
+            const activeBtn = document.getElementById(`mtab-${tabId}`);
+            if (activeBtn) {
+                activeBtn.classList.add("bg-white", "text-navy-900", "font-bold", "border-t", "border-x", "border-slate-200");
+                activeBtn.classList.remove("text-slate-600", "font-semibold");
+            }
+            document.querySelectorAll(".master-panel").forEach(p => p.classList.add("hidden"));
+            const activePanel = document.getElementById(`mpanel-${tabId}`);
+            if (activePanel) activePanel.classList.remove("hidden");
+        }
+
+        function renderMasterAdminLists() {
+            try {
+                const mt1Name = document.getElementById("m-mt1-name");
+                const mt1Cap = document.getElementById("m-mt1-cap");
+                const mt2Name = document.getElementById("m-mt2-name");
+                const mt2Cap = document.getElementById("m-mt2-cap");
+                if (mt1Name && masterUnits.maintanks[0]) mt1Name.value = masterUnits.maintanks[0].name;
+                if (mt1Cap && masterUnits.maintanks[0]) mt1Cap.value = masterUnits.maintanks[0].cap;
+                if (mt2Name && masterUnits.maintanks[1]) mt2Name.value = masterUnits.maintanks[1].name;
+                if (mt2Cap && masterUnits.maintanks[1]) mt2Cap.value = masterUnits.maintanks[1].cap;
+
+                const fuList = document.getElementById("master-fu-list");
+                if (fuList) {
+                    fuList.innerHTML = (masterUnits.fuelUnits || []).map((u, idx) => `
+                        <div class="px-4 py-2.5 bg-white flex items-center justify-between text-xs">
+                            <div>
+                                <span class="font-bold text-slate-800">${escapeAttr(u.id)}</span>
+                                <span class="text-slate-500 ml-2">• ${escapeAttr(u.type)} • Kapasitas ${formatNumber(u.cap)} L</span>
+                            </div>
+                            <button type="button" onclick="removeFuelUnitMaster(${idx})" class="text-rose-600 hover:text-rose-800 font-bold px-2 py-1 rounded hover:bg-rose-50 cursor-pointer">Hapus</button>
+                        </div>
+                    `).join("");
+                }
+
+                const ltList = document.getElementById("master-lt-list");
+                if (ltList) {
+                    ltList.innerHTML = (masterUnits.lubeTrucks || []).map((lt, idx) => `
+                        <div class="p-3.5 bg-slate-50 border border-slate-200 rounded-xl space-y-2">
+                            <div class="flex items-center justify-between">
+                                <span class="font-bold text-xs text-slate-800">${escapeAttr(lt.id)} <span class="text-slate-500 font-normal">(${escapeAttr(lt.area)})</span></span>
+                                <button type="button" onclick="removeLubeTruckMaster(${idx})" class="text-rose-600 hover:text-rose-800 text-xs font-bold cursor-pointer">Hapus Unit</button>
+                            </div>
+                            <div class="flex flex-wrap gap-2">
+                                ${(masterUnits.oilCatalog || []).map(oil => {
+                                    const checked = Array.isArray(lt.oils) && lt.oils.includes(oil.name);
+                                    return `
+                                        <label class="inline-flex items-center gap-1.5 bg-white border border-slate-200 px-2.5 py-1 rounded-lg text-[11px] cursor-pointer">
+                                            <input type="checkbox" ${checked ? "checked" : ""} data-lt-id="${escapeAttr(lt.id)}" data-oil-name="${escapeAttr(oil.name)}" onchange="handleLtCheckboxChange(this)">
+                                            <span>${escapeAttr(oil.name)}</span>
+                                        </label>
+                                    `;
+                                }).join("")}
+                            </div>
+                        </div>
+                    `).join("");
+                }
+
+                const oilList = document.getElementById("master-oil-list");
+                if (oilList) {
+                    oilList.innerHTML = (masterUnits.oilCatalog || []).map((o, idx) => `
+                        <div class="px-4 py-2.5 bg-white flex items-center justify-between text-xs">
+                            <div>
+                                <span class="font-bold text-slate-800">${escapeAttr(o.name)}</span>
+                                <span class="text-slate-500 ml-2">• ${escapeAttr(o.cat)} (${escapeAttr(o.unit)})</span>
+                            </div>
+                            <button type="button" onclick="removeOilMaster(${idx})" class="text-rose-600 hover:text-rose-800 font-bold px-2 py-1 rounded hover:bg-rose-50 cursor-pointer">Hapus</button>
+                        </div>
+                    `).join("");
+                }
+
+                const adminListEl = document.getElementById("master-admin-users-list");
+                if (adminListEl) {
+                    const admins = getAdminUsernamesList();
+                    adminListEl.innerHTML = admins.map(uname => {
+                        const isSuper = DEFAULT_SUPER_ADMINS.includes(uname);
+                        return `
+                            <div class="px-4 py-2.5 flex items-center justify-between text-xs">
+                                <div class="flex items-center gap-2">
+                                    <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                                    <span class="font-bold text-slate-800">${escapeAttr(uname)}</span>
+                                    <span class="text-[10px] px-2 py-0.5 rounded-full font-bold ${isSuper ? 'bg-amber-100 text-amber-800' : 'bg-slate-100 text-slate-600'}">
+                                        ${isSuper ? 'Super Admin (Utama)' : 'Admin Terdaftar'}
+                                    </span>
+                                </div>
+                                ${isSuper
+                                    ? `<span class="text-[11px] text-slate-400 italic">Terkunci Permanen</span>`
+                                    : `<button type="button" onclick="removeAdminUsername('${escapeAttr(uname)}')" class="text-rose-600 hover:text-rose-800 font-bold px-2 py-1 rounded hover:bg-rose-50 cursor-pointer">Cabut Akses</button>`
+                                }
+                            </div>
+                        `;
+                    }).join("");
+                }
+                if (typeof lucide !== "undefined") lucide.createIcons();
+            } catch (err) {
+                console.error("Render Master Admin error:", err);
+            }
+        }
+
+        function saveMaintankMaster() {
+            masterUnits.maintanks[0] = {
+                id: "MT-1",
+                name: document.getElementById("m-mt1-name").value.trim() || "Maintank Kelanis",
+                cap: parseFloat(document.getElementById("m-mt1-cap").value) || 500000
+            };
+            masterUnits.maintanks[1] = {
+                id: "MT-2",
+                name: document.getElementById("m-mt2-name").value.trim() || "Maintank SERA",
+                cap: parseFloat(document.getElementById("m-mt2-cap").value) || 200000
+            };
+            saveMasterUnitsLocal();
+            syncMasterToAllDatasets();
+            renderDashboard();
+            pushMasterToFirebase((ok, err) => {
+                pushDatasetsToFirebase();
+                showModalFeedback("master-modal-feedback", ok ? "✓ Pengaturan Maintank berhasil disimpan ke Cloud Firebase!" : `Tersimpan lokal (${err})`, ok);
+            });
+        }
+
+        function addFuelUnitMaster() {
+            try {
+                const idInput = document.getElementById("new-fu-id");
+                const typeInput = document.getElementById("new-fu-type");
+                const capInput = document.getElementById("new-fu-cap");
+
+                const id = (idInput.value || "").trim().toUpperCase();
+                const type = typeInput.value || "Fuel Truck";
+                const cap = parseFloat(capInput.value) || 20000;
+
+                if (!id) {
+                    showModalFeedback("master-modal-feedback", "Masukkan Kode Unit terlebih dahulu (contoh: FT-05).", false);
+                    return;
+                }
+
+                masterUnits.fuelUnits = Array.isArray(masterUnits.fuelUnits) ? masterUnits.fuelUnits : [];
+                if (masterUnits.fuelUnits.some(u => u && String(u.id).toUpperCase() === id)) {
+                    showModalFeedback("master-modal-feedback", `Unit ${id} sudah terdaftar di daftar Fuel!`, false);
+                    return;
+                }
+
+                masterUnits.fuelUnits.push({ id, type, cap });
+                idInput.value = "";
+                capInput.value = "";
+
+                saveMasterUnitsLocal();
+                syncMasterToAllDatasets();
+                renderMasterAdminLists();
+                renderDashboard();
+
+                pushMasterToFirebase((ok, err) => {
+                    pushDatasetsToFirebase();
+                    showModalFeedback("master-modal-feedback", ok ? `✓ Unit ${id} (${type}) berhasil ditambahkan & tersimpan ke Cloud!` : `✓ Unit ${id} ditambahkan lokal (${err})`, true);
+                });
+            } catch (err) {
+                console.error("addFuelUnitMaster error:", err);
+                showModalFeedback("master-modal-feedback", "Gagal menambah unit: " + err.message, false);
+            }
+        }
+
+        function removeFuelUnitMaster(idx) {
+            try {
+                masterUnits.fuelUnits = Array.isArray(masterUnits.fuelUnits) ? masterUnits.fuelUnits : [];
+                const removed = masterUnits.fuelUnits[idx];
+                masterUnits.fuelUnits.splice(idx, 1);
+                saveMasterUnitsLocal();
+                syncMasterToAllDatasets();
+                renderMasterAdminLists();
+                renderDashboard();
+                pushMasterToFirebase(() => pushDatasetsToFirebase());
+                showModalFeedback("master-modal-feedback", `✓ Unit ${removed ? removed.id : ""} berhasil dihapus dari daftar.`, true);
+            } catch (err) {
+                console.error("removeFuelUnitMaster error:", err);
+                showModalFeedback("master-modal-feedback", "Gagal menghapus unit: " + err.message, false);
+            }
+        }
+
+        function addLubeTruckMaster() {
+            try {
+                const idInput = document.getElementById("new-lt-id");
+                const areaInput = document.getElementById("new-lt-area");
+                const id = (idInput.value || "").trim().toUpperCase();
+                const area = (areaInput.value || "").trim() || "Area Tambang";
+
+                if (!id) {
+                    showModalFeedback("master-modal-feedback", "Masukkan Kode Lube Truck terlebih dahulu (contoh: LT-04).", false);
+                    return;
+                }
+
+                masterUnits.lubeTrucks = Array.isArray(masterUnits.lubeTrucks) ? masterUnits.lubeTrucks : [];
+                if (masterUnits.lubeTrucks.some(lt => lt && String(lt.id).toUpperCase() === id)) {
+                    showModalFeedback("master-modal-feedback", `Lube Truck ${id} sudah terdaftar!`, false);
+                    return;
+                }
+
+                masterUnits.lubeTrucks.push({
+                    id,
+                    area,
+                    oils: (masterUnits.oilCatalog || []).slice(0, 2).map(o => o.name)
+                });
+                idInput.value = "";
+                areaInput.value = "";
+
+                saveMasterUnitsLocal();
+                syncMasterToAllDatasets();
+                renderMasterAdminLists();
+                renderDashboard();
+
+                pushMasterToFirebase(() => pushDatasetsToFirebase());
+                showModalFeedback("master-modal-feedback", `✓ Lube Truck ${id} berhasil ditambahkan & tersimpan ke Cloud!`, true);
+            } catch (err) {
+                console.error("addLubeTruckMaster error:", err);
+                showModalFeedback("master-modal-feedback", "Gagal menambah Lube Truck: " + err.message, false);
+            }
+        }
+
+        function removeLubeTruckMaster(idx) {
+            try {
+                masterUnits.lubeTrucks = Array.isArray(masterUnits.lubeTrucks) ? masterUnits.lubeTrucks : [];
+                const removed = masterUnits.lubeTrucks[idx];
+                masterUnits.lubeTrucks.splice(idx, 1);
+                saveMasterUnitsLocal();
+                syncMasterToAllDatasets();
+                renderMasterAdminLists();
+                renderDashboard();
+                pushMasterToFirebase(() => pushDatasetsToFirebase());
+                showModalFeedback("master-modal-feedback", `✓ Lube Truck ${removed ? removed.id : ""} berhasil dihapus.`, true);
+            } catch (err) {
+                console.error("removeLubeTruckMaster error:", err);
+                showModalFeedback("master-modal-feedback", "Gagal menghapus Lube Truck: " + err.message, false);
+            }
+        }
+
+        function handleLtCheckboxChange(el) {
+            if (!el) return;
+            const ltId = el.getAttribute("data-lt-id");
+            const oilName = el.getAttribute("data-oil-name");
+            const isChecked = el.checked;
+            const lt = (masterUnits.lubeTrucks || []).find(x => x.id === ltId);
+            if (!lt) return;
+            lt.oils = Array.isArray(lt.oils) ? lt.oils : [];
+            if (isChecked && !lt.oils.includes(oilName)) lt.oils.push(oilName);
+            if (!isChecked) lt.oils = lt.oils.filter(n => n !== oilName);
+            saveMasterUnitsLocal();
+            syncMasterToAllDatasets();
+            renderDashboard();
+            pushMasterToFirebase(() => pushDatasetsToFirebase());
+        }
+
+        function addOilMaster() {
+            const name = document.getElementById("new-oil-name").value.trim();
+            const cat = document.getElementById("new-oil-cat").value;
+            const unit = cat === "Grease" ? "Kg" : "L";
+            if (!name) return;
+            masterUnits.oilCatalog.push({ name, cat, unit });
+            document.getElementById("new-oil-name").value = "";
+            saveMasterUnitsLocal();
+            syncMasterToAllDatasets();
+            renderMasterAdminLists();
+            renderDashboard();
+            pushMasterToFirebase(() => pushDatasetsToFirebase());
+            showModalFeedback("master-modal-feedback", `✓ Pelumas "${name}" berhasil ditambahkan!`, true);
+        }
+
+        function removeOilMaster(idx) {
+            masterUnits.oilCatalog.splice(idx, 1);
+            saveMasterUnitsLocal();
+            syncMasterToAllDatasets();
+            renderMasterAdminLists();
+            renderDashboard();
+            pushMasterToFirebase(() => pushDatasetsToFirebase());
+            showModalFeedback("master-modal-feedback", "✓ Jenis pelumas berhasil dihapus.", true);
+        }
+
+        function addAdminUsername() {
+            const inp = document.getElementById("new-admin-username");
+            const uname = (inp.value || "").trim().toLowerCase().replace(/@.*$/, "");
+            if (!uname) return;
+            const list = getAdminUsernamesList();
+            if (!list.includes(uname)) {
+                list.push(uname);
+                masterUnits.adminUsernames = list;
+                saveMasterUnitsLocal();
+                pushMasterToFirebase();
+                renderMasterAdminLists();
+                showModalFeedback("master-modal-feedback", `✓ Hak akses Admin diberikan ke "${uname}".`, true);
+            }
+            inp.value = "";
+        }
+
+        function removeAdminUsername(uname) {
+            if (DEFAULT_SUPER_ADMINS.includes(uname)) return;
+            masterUnits.adminUsernames = getAdminUsernamesList().filter(u => u !== uname);
+            saveMasterUnitsLocal();
+            pushMasterToFirebase();
+            renderMasterAdminLists();
+            showModalFeedback("master-modal-feedback", `✓ Hak akses Admin "${uname}" telah dicabut.`, true);
+        }
+
+        // ==================== IMPORT & EXPORT EXCEL (CUSTOM TANGGAL & SHIFT) ====================
+        function downloadExcelTemplate() {
+            if (typeof XLSX === "undefined") { showToast("Library Excel sedang dimuat..."); return; }
+            const data = getViewDataForDateAndShift(currentDate, currentShift === "All Shift" ? "Shift 1" : currentShift);
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(data.maintank), "Fuel_Maintank");
+            XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(data.fuelUnits), "Fuel_Units");
+            XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(data.oilGrease), "Oil_Grease");
+            XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(data.lubeTruck), "LubeTruck_Readiness");
+            XLSX.writeFile(wb, `Template_FOG_${currentDate}.xlsx`);
+            showToast("Template Excel berhasil diunduh.");
+        }
+
+        function handleExcelFileSelect(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            document.getElementById("selected-file-name").textContent = file.name;
+            const reader = new FileReader();
+            reader.onload = (evt) => {
+                uploadedExcelWorkbook = XLSX.read(evt.target.result, { type: "binary" });
+            };
+            reader.readAsBinaryString(file);
+        }
+
+        function processExcelUpload() {
+            if (!uploadedExcelWorkbook) { showToast("Pilih file Excel terlebih dahulu!"); return; }
+            const targetShift = currentShift === "All Shift" ? "Shift 1" : currentShift;
+            ensureDateShiftExists(currentDate, targetShift);
+            const sData = mockDatasets[currentDate][targetShift];
+
+            if (uploadedExcelWorkbook.Sheets["Fuel_Maintank"]) {
+                sData.maintank = XLSX.utils.sheet_to_json(uploadedExcelWorkbook.Sheets["Fuel_Maintank"]);
+            }
+            if (uploadedExcelWorkbook.Sheets["Fuel_Units"]) {
+                sData.fuelUnits = XLSX.utils.sheet_to_json(uploadedExcelWorkbook.Sheets["Fuel_Units"]);
+            }
+            if (uploadedExcelWorkbook.Sheets["Oil_Grease"]) {
+                sData.oilGrease = XLSX.utils.sheet_to_json(uploadedExcelWorkbook.Sheets["Oil_Grease"]);
+            }
+            if (uploadedExcelWorkbook.Sheets["LubeTruck_Readiness"]) {
+                sData.lubeTruck = XLSX.utils.sheet_to_json(uploadedExcelWorkbook.Sheets["LubeTruck_Readiness"]);
+            }
+
+            saveDatasetsLocal();
+            pushDatasetsToFirebase();
+            renderDashboard();
+            closeModal("modal-excel");
+            showToast(`Data Excel berhasil diimpor ke ${currentDate} (${targetShift})!`);
+        }
+
+        function executeCustomExcelExport() {
+            if (typeof XLSX === "undefined") { showToast("Library Excel sedang dimuat..."); return; }
+
+            const startDate = document.getElementById("export-date-start").value || currentDate;
+            const endDate = document.getElementById("export-date-end").value || startDate;
+            const shiftFilter = document.getElementById("export-shift-filter").value || "ALL";
+
+            const allDates = Object.keys(mockDatasets).sort().filter(d => d >= startDate && d <= endDate);
+            const targetDates = allDates.length > 0 ? allDates : [startDate];
+            const shiftsToExport = shiftFilter === "ALL" ? ["Shift 1", "Shift 2"] : [shiftFilter];
+
+            const rowsMaintank = [];
+            const rowsFuelUnits = [];
+            const rowsOilGrease = [];
+            const rowsLubeTruck = [];
+
+            targetDates.forEach(dStr => {
+                shiftsToExport.forEach(sh => {
+                    ensureDateShiftExists(dStr, sh);
+                    const sData = mockDatasets[dStr][sh];
+
+                    (sData.maintank || []).forEach(m => {
+                        rowsMaintank.push({
+                            Tanggal: dStr, Shift: sh, NamaTangki: m.name,
+                            Kapasitas_L: m.cap, StockAwal_L: m.awal, StockIn_L: m.in, StockOut_L: m.out, StockAkhir_L: m.akhir
+                        });
+                    });
+
+                    (sData.fuelUnits || []).forEach(u => {
+                        rowsFuelUnits.push({
+                            Tanggal: dStr, Shift: sh, KodeUnit: u.id, Tipe: u.type,
+                            Kapasitas_L: u.cap, StockAwal_L: u.awal, StockIn_L: u.in, StockOut_L: u.out, StockAkhir_L: u.akhir, Readiness: u.status
+                        });
+                    });
+
+                    (sData.oilGrease || []).forEach(o => {
+                        rowsOilGrease.push({
+                            Tanggal: dStr, Shift: sh, Lokasi: o.loc, JenisPelumas: o.name,
+                            Kategori: o.cat, Satuan: o.unit, StockAwal: o.awal, StockIn: o.in, StockOut: o.out, StockAkhir: o.akhir
+                        });
+                    });
+
+                    (sData.lubeTruck || []).forEach(lt => {
+                        rowsLubeTruck.push({
+                            Tanggal: dStr, Shift: sh, KodeUnit: lt.id, AreaOperasi: lt.area, Readiness: lt.status, Catatan: lt.note
+                        });
+                    });
+                });
+            });
+
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rowsMaintank), "Fuel_Maintank");
+            XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rowsFuelUnits), "Fuel_Units");
+            XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rowsOilGrease), "Oil_Grease");
+            XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rowsLubeTruck), "LubeTruck_Readiness");
+
+            const shiftLabel = shiftFilter === "ALL" ? "AllShift" : shiftFilter.replace(/\s+/g, "");
+            const fileName = startDate === endDate
+                ? `Laporan_FOG_${startDate}_${shiftLabel}.xlsx`
+                : `Laporan_FOG_${startDate}_sd_${endDate}_${shiftLabel}.xlsx`;
+
+            XLSX.writeFile(wb, fileName);
+            closeModal("modal-export-excel");
+            showToast(`File ${fileName} berhasil diunduh!`);
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById("toast");
+            const msgEl = document.getElementById("toast-message");
+            if (!toast || !msgEl) return;
+            msgEl.textContent = msg;
+            toast.classList.remove("hidden");
+            toast.classList.add("flex");
+            clearTimeout(window._toastTimer);
+            window._toastTimer = setTimeout(() => {
+                toast.classList.add("hidden");
+                toast.classList.remove("flex");
+            }, 4000);
+        }
+
+        // ==================== INITIALIZATION ====================
+        document.addEventListener("DOMContentLoaded", () => {
+            try {
+                const dateEl = document.getElementById("filter-date");
+                if (dateEl) {
+                    dateEl.value = currentDate;
+                    dateEl.addEventListener("change", (e) => {
+                        if (e.target.value) {
+                            currentDate = e.target.value;
+                            ensureDateShiftExists(currentDate, "Shift 1");
+                            renderDashboard();
+                        }
+                    });
+                }
+
+                syncMasterToAllDatasets();
+                renderDashboard();
+                initFirebaseConnection();
+                if (typeof lucide !== "undefined") lucide.createIcons();
+            } catch (err) {
+                console.error("Init error:", err);
+            }
+        });
+    </script>
+</body>
+</html>
