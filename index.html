@@ -442,9 +442,9 @@
                             <i data-lucide="plus-circle" class="w-4 h-4"></i> Input Data
                         </button>
 
-                        <!-- Master Unit -->
-                        <button type="button" onclick="openMasterAdminDirect()"
-                            class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-navy-900 hover:bg-navy-800 text-amber-300 border border-amber-500/30 text-xs font-bold cursor-pointer transition">
+                        <!-- Master Unit (Hanya Admin Terdaftar) -->
+                        <button type="button" id="btn-master-unit" onclick="openMasterAdminDirect()"
+                            class="hidden inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-navy-900 hover:bg-navy-800 text-amber-300 border border-amber-500/30 text-xs font-bold cursor-pointer transition">
                             <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5"></i> Master Unit
                         </button>
 
@@ -964,6 +964,10 @@
                     class="px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer bg-white text-slate-700 border border-slate-200">
                     4. Katalog Oil &amp; Grease
                 </button>
+                <button type="button" onclick="switchMasterTab('admins')" id="mtab-btn-admins"
+                    class="px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer bg-white text-slate-700 border border-slate-200">
+                    5. Hak Akses Admin
+                </button>
             </div>
 
             <div class="p-5 overflow-y-auto space-y-4 flex-1 text-xs">
@@ -1035,6 +1039,20 @@
                     </form>
                     <div id="master-oil-list" class="space-y-2"></div>
                 </div>
+
+                <!-- TAB 5: HAK AKSES ADMIN MASTER DATA -->
+                <div id="mtab-panel-admins" class="hidden space-y-3">
+                    <div class="rounded-xl bg-amber-50 border border-amber-200 p-3 text-amber-950">
+                        <div class="font-extrabold">Pengaturan Akun Admin Master Data</div>
+                        <p class="text-[11px] text-amber-900 mt-0.5">Hanya username yang terdaftar di bawah ini yang dapat melihat dan membuka menu <strong>Master Unit</strong>. Akun operator lain tetap bisa menginput data harian namun tidak dapat mengubah struktur master.</p>
+                    </div>
+                    <form onsubmit="addMasterAdminUser(event)" class="grid grid-cols-1 sm:grid-cols-3 gap-2 bg-slate-50 p-3 rounded-xl border border-slate-200">
+                        <input type="text" id="new-admin-username" required placeholder="Username Admin (mis: pengawas.fog)"
+                            class="sm:col-span-2 rounded-lg border border-slate-300 bg-white px-3 py-2 font-bold">
+                        <button type="submit" class="rounded-lg btn-navy font-bold py-2 px-3 cursor-pointer">+ Tambah Admin</button>
+                    </form>
+                    <div id="master-admins-list" class="space-y-2"></div>
+                </div>
             </div>
         </div>
     </div>
@@ -1105,6 +1123,7 @@
                 { name: "SAE 80W-90 Gear Oil", cat: "Transmission/Gear", unit: "Liter" },
                 { name: "EP-2 Lithium Grease", cat: "Grease", unit: "Kg" }
             ],
+            adminUsers: ["doni.putra"],
             teraTables: {},
             unitTeraMap: {}
         };
@@ -1114,6 +1133,40 @@
             if (Array.isArray(val)) return val.filter(Boolean);
             if (typeof val === "object") return Object.values(val).filter(Boolean);
             return [];
+        }
+
+        function normalizeAdminList(rawList) {
+            const cleaned = toSafeArray(rawList)
+                .map(u => String(u || "").trim().toLowerCase().replace(/@fog\.sera$/i, ""))
+                .filter(Boolean);
+            if (!cleaned.includes("doni.putra")) cleaned.unshift("doni.putra");
+            return [...new Set(cleaned)];
+        }
+
+        function getCurrentUsername() {
+            const rawEmail = (firebaseAuth && firebaseAuth.currentUser && firebaseAuth.currentUser.email) || "";
+            return rawEmail.trim().toLowerCase().replace(/@fog\.sera$/i, "");
+        }
+
+        function isCurrentUserAdmin() {
+            const uname = getCurrentUsername();
+            if (!uname) return false;
+            const admins = normalizeAdminList(masterUnits.adminUsers);
+            return admins.includes(uname);
+        }
+
+        function applyAdminRoleUI() {
+            const uname = getCurrentUsername();
+            const isAdmin = isCurrentUserAdmin();
+            const userLabelEl = document.getElementById("active-user-label");
+            if (userLabelEl && uname) {
+                userLabelEl.textContent = isAdmin ? `${uname} (Admin)` : `${uname} (Operator)`;
+            }
+            const btnMaster = document.getElementById("btn-master-unit");
+            if (btnMaster) {
+                if (isAdmin) btnMaster.classList.remove("hidden");
+                else btnMaster.classList.add("hidden");
+            }
         }
 
         function loadMasterUnits() {
@@ -1126,6 +1179,7 @@
                         fuelUnits: toSafeArray(parsed.fuelUnits).length ? toSafeArray(parsed.fuelUnits) : defaultMasterUnits.fuelUnits,
                         lubeTrucks: toSafeArray(parsed.lubeTrucks).length ? toSafeArray(parsed.lubeTrucks) : defaultMasterUnits.lubeTrucks,
                         oilCatalog: toSafeArray(parsed.oilCatalog).length ? toSafeArray(parsed.oilCatalog) : defaultMasterUnits.oilCatalog,
+                        adminUsers: normalizeAdminList(parsed.adminUsers),
                         teraTables: (parsed.teraTables && typeof parsed.teraTables === "object") ? parsed.teraTables : {},
                         unitTeraMap: (parsed.unitTeraMap && typeof parsed.unitTeraMap === "object") ? parsed.unitTeraMap : {}
                     };
@@ -1258,9 +1312,7 @@
                         }
 
                         sessionStorage.setItem(ACTIVE_TAB_SESSION_KEY, "1");
-                        const rawEmail = user.email || "user@fog.sera";
-                        const uname = rawEmail.replace("@fog.sera", "");
-                        document.getElementById("active-user-label").textContent = uname;
+                        applyAdminRoleUI();
                         document.getElementById("site-lock-overlay").classList.add("hidden");
                         document.getElementById("main-dashboard-shell").classList.remove("hidden");
                         resetIdleTimer();
@@ -1380,10 +1432,12 @@
                         fuelUnits: toSafeArray(val.fuelUnits).length ? toSafeArray(val.fuelUnits) : defaultMasterUnits.fuelUnits,
                         lubeTrucks: toSafeArray(val.lubeTrucks).length ? toSafeArray(val.lubeTrucks) : defaultMasterUnits.lubeTrucks,
                         oilCatalog: toSafeArray(val.oilCatalog).length ? toSafeArray(val.oilCatalog) : defaultMasterUnits.oilCatalog,
+                        adminUsers: normalizeAdminList(val.adminUsers),
                         teraTables: (val.teraTables && typeof val.teraTables === "object") ? val.teraTables : {},
                         unitTeraMap: (val.unitTeraMap && typeof val.unitTeraMap === "object") ? val.unitTeraMap : {}
                     };
                     saveMasterUnitsLocal();
+                    applyAdminRoleUI();
                     renderMasterAdminLists();
                     renderDashboard();
                     isApplyingRemoteUpdate = false;
@@ -2464,6 +2518,10 @@
         // MASTER UNIT & PARSER EXCEL MULTI-SHEET TABEL TERA TANGKI
         // =====================================================================
         function openMasterAdminDirect() {
+            if (!isCurrentUserAdmin()) {
+                showToast("Akses ditolak: Hanya akun Admin terdaftar yang dapat membuka Master Unit.", "error");
+                return;
+            }
             try {
                 renderMasterAdminLists();
             } catch (e) {
@@ -2479,7 +2537,7 @@
         }
 
         function switchMasterTab(tabKey) {
-            ["tera", "fuel", "lube", "oil"].forEach(k => {
+            ["tera", "fuel", "lube", "oil", "admins"].forEach(k => {
                 const btn = document.getElementById(`mtab-btn-${k}`);
                 const panel = document.getElementById(`mtab-panel-${k}`);
                 if (!btn || !panel) return;
@@ -2547,6 +2605,58 @@
                     </div>
                 `).join("");
             }
+
+            const adminsListEl = document.getElementById("master-admins-list");
+            if (adminsListEl) {
+                const admins = normalizeAdminList(masterUnits.adminUsers);
+                adminsListEl.innerHTML = admins.map(adm => {
+                    const isPrimary = adm === "doni.putra";
+                    return `
+                        <div class="rounded-xl border border-slate-200 px-3.5 py-2.5 flex items-center justify-between">
+                            <div class="flex items-center gap-2">
+                                <span class="font-extrabold text-navy-950">${escapeHtml(adm)}</span>
+                                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${isPrimary ? "bg-amber-100 text-amber-900" : "bg-slate-100 text-slate-600"}">
+                                    ${isPrimary ? "Primary Admin" : "Admin Master"}
+                                </span>
+                            </div>
+                            ${isPrimary
+                                ? `<span class="text-[11px] text-slate-400 font-semibold">Terkunci</span>`
+                                : `<button type="button" onclick="removeMasterAdminUser('${escapeAttr(adm)}')" class="text-rose-600 hover:text-rose-800 text-xs font-bold cursor-pointer">Hapus</button>`
+                            }
+                        </div>
+                    `;
+                }).join("");
+            }
+        }
+
+        function addMasterAdminUser(e) {
+            e.preventDefault();
+            const input = document.getElementById("new-admin-username");
+            const cleanUname = (input.value || "").trim().toLowerCase().replace(/@fog\.sera$/i, "");
+            if (!cleanUname) return;
+            const currentAdmins = normalizeAdminList(masterUnits.adminUsers);
+            if (currentAdmins.includes(cleanUname)) {
+                showToast(`Username "${cleanUname}" sudah terdaftar sebagai Admin.`, "error");
+                return;
+            }
+            currentAdmins.push(cleanUname);
+            masterUnits.adminUsers = currentAdmins;
+            input.value = "";
+            saveMasterUnitsLocal();
+            pushMasterToFirebase();
+            applyAdminRoleUI();
+            renderMasterAdminLists();
+            showToast(`"${cleanUname}" ditambahkan sebagai Admin Master Data!`, "success");
+        }
+
+        function removeMasterAdminUser(uname) {
+            if (uname === "doni.putra") return;
+            masterUnits.adminUsers = normalizeAdminList(masterUnits.adminUsers).filter(u => u !== uname);
+            saveMasterUnitsLocal();
+            pushMasterToFirebase();
+            applyAdminRoleUI();
+            renderMasterAdminLists();
+            showToast(`Akses Admin untuk "${uname}" telah dicabut.`, "success");
         }
 
         function deleteTeraProfile(key) {
